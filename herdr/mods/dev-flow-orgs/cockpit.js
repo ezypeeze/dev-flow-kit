@@ -94,7 +94,7 @@ export class Cockpit {
 
   render(cur) {
     const t = theme(), org = this.orgs?.find((o) => o.name === cur), board = this.data.get(cur);
-    if (!org || !board) return div().p(16).text_size(13).text_color(t.muted).child(this.orgs?.length ? "Reading the tickets" : "No orgs yet: run install.sh");
+    if (!org || !board) return div().p(16).text_size(13).text_color(t.muted).child(this.orgs?.length === 0 ? "No orgs yet: run install.sh" : "Reading the tickets"); // orgs is unset until the first read
     const go = (o, key) => (_e, cx) => cx.spawn((cx) => this.open(o, key, cx));
     const button = (o, x) => {
       const word = this.live(o.name, x.key) ? "Open" : x.started ? "Resume" : "Start", on = word !== "Start";
