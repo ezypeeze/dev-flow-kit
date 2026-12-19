@@ -34,7 +34,7 @@ export default class Now extends View {
   init(_props, cx) {
     this.orgs = [];
     this.editor = "";
-    this.agent = null; // the address shown: the focused agent, kept while focus sits elsewhere (this panel, a shell)
+    this.agent = null; // the address shown: the focused agent, kept while focus sits on a pane with no terminal (a mod: this panel, the cockpit)
     this.src = new Map(); // address -> { pid, file, cwd }
     this.sum = new Map(); // file -> the session's summary
     this.tails = new Map(); // output file -> its last lines
@@ -75,6 +75,7 @@ export default class Now extends View {
       const f = focused(), all = agents();
       const hit = all.find((a) => a.address === f?.agent || a.address === f?.terminal);
       if (hit && hit.address !== this.agent) { this.agent = hit.address; this.open = false; this.ticket = this.work = this.doc = null; this.loading = true; } // the last agent's view is dropped, not shown on the new one
+      else if (!hit && f?.terminal) { this.agent = null; this.open = false; this.ticket = this.work = this.doc = null; } // a shell has no ticket (G140)
       const a = all.find((x) => x.address === this.agent);
       if (!a) return;
       if (a.app !== "claude-code") return;
@@ -136,13 +137,14 @@ export default class Now extends View {
 
   render() {
     const t = theme();
-    const a = agents().find((x) => x.address === this.agent);
+    // A shell focused shows no agent at once, as the timer may take 2 s to notice.
+    const f = focused(), next = f && agents().find((x) => x.address === f.agent || x.address === f.terminal);
+    const a = !next && f?.terminal ? null : agents().find((x) => x.address === this.agent);
     const label = (s, c = t.dim) => div().text_size(11).font_medium().text_color(c).child(s);
     const section = (title, ...kids) => v_flex().gap(6).pt(14).child(label(title)).children(kids);
     const shell = (body) => v_flex().id("dev-flow-now").size_full().text_size(12.5).text_color(t.foreground).child(body);
     if (!a) return shell(v_flex().p(16).gap(6).child(label("NOW")).child(div().text_color(t.muted).child("Focus an agent to see what it is doing.")));
     // Focus moved to another agent and its first read is not done: say so now, as the timer may take 2 s to notice.
-    const f = focused(), next = f && agents().find((x) => x.address === f.agent || x.address === f.terminal);
     if (this.loading || (next && next.address !== this.agent)) return shell(v_flex().p(16).gap(6).child(label("NOW")).child(div().text_color(t.muted).child(`Loading ${nameOf(next ?? a) || "the agent"}…`)));
 
     const s = this.src.get(a.address), sum = s?.file ? this.sum.get(s.file) : null, x = this.ticket, w = this.work ?? {}, stage = this.stage();
