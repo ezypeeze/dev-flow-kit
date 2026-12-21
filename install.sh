@@ -253,6 +253,11 @@ ask_rules() { # Gates x adapters (G73). An auto git host or tracker takes every 
       done)
     if [ -n "$r" ]; then echo "$r"; else say "$(yq .name "$y"): gate $g is ask, but no adapter rule enforces it (extra_ask can)"; fi
   done
+  # A read-only source on a server that also writes (a plugin's Grafana): its write tools always ask (G150).
+  yq '.observe // [] | .[] | select(.adapter != "auto") | .adapter + " " + (.server // "")' "$y" | while read -r a srv; do
+    a=$(adapter "${y%/.claude/org.yaml}" observe "$a"); [ -n "$srv" ] || srv=$(yq '.requires.mcp // ""' "$a")
+    yq '.writes // [] | .[]' "$a" | while IFS= read -r t; do echo "mcp__${srv}__$t"; done
+  done
   yq '.extra_ask // [] | .[]' "$y"
 }
 

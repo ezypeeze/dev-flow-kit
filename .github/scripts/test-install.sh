@@ -27,12 +27,12 @@ i --check && fail "--check missed a removed deny rule"
 # An org with its own git-host adapter (G98) and an extra deny rule: both reach the org's settings.
 o=$t/sandbox/org && mkdir -p "$o/.claude/adapters/git-host" "$o/r1/.git" "$o/r2/.git"
 sed 's/adapter: local, base/adapter: forge, base/' "$t/kit/plugins/dev-flow/evals/fixtures/orgs/local-only/expected.org.yaml" > "$o/.claude/org.yaml"
-printf 'extra_deny: ["Bash(vault kv get *)"]\nknowledge: [{ adapter: confluence }]\nrequires: { connector: [plugin_p_s] }\nworktree: { copy: ["src/**/*.secrets.json"] }\nrepos: { r2: { git: { adapter: github, base: develop } } }\n' >> "$o/.claude/org.yaml"
+printf 'extra_deny: ["Bash(vault kv get *)"]\nknowledge: [{ adapter: confluence }]\nrequires: { connector: [plugin_p_s] }\nworktree: { copy: ["src/**/*.secrets.json"] }\nobserve: [{ id: g-pp, adapter: grafana, server: plugin_g_pp }]\nrepos: { r2: { git: { adapter: github, base: develop } } }\n' >> "$o/.claude/org.yaml"
 printf 'requires: { cli: [] }\nactions: { merge: ["Bash(forge merge *)"] }\n' > "$o/.claude/adapters/git-host/forge.yaml"
 st=$XDG_CONFIG_HOME/dev-flow-kit/state.json; sj() { jq "$@" "$st" > "$t/st.json" && cp "$t/st.json" "$st"; }
 sj --arg f "$o" '.orgs.solo = {folder: $f, worktrees: ($f + "/.wt"), git: "n", wiki: ($f + "/w")}'
 { i && grep -q "solo: no MCP server.*: atlassian\." "$t/out.log" && grep -qE "(cannot list|has no) .*plugin_p_s" "$t/out.log" && grep -q "onboard org --reconfigure" "$t/out.log"; } || { cat "$t/out.log"; fail "the run with an org failed, or did not send its missing server to onboard (G110) and its connector to Claude Code (G142)"; }
-jq -e '(.permissions.ask | index("Bash(forge merge *)") and index("Bash(gh pr merge *)")) and (.permissions.deny | index("Bash(vault kv get *)") and index("Read(**/*.secrets.json)"))' "$o/.claude/settings.json" > /dev/null ||
+jq -e '(.permissions.ask | index("Bash(forge merge *)") and index("Bash(gh pr merge *)") and index("mcp__plugin_g_pp__update_dashboard")) and (.permissions.deny | index("Bash(vault kv get *)") and index("Read(**/*.secrets.json)"))' "$o/.claude/settings.json" > /dev/null ||
   { cat "$t/out.log"; fail "the org adapter's ask rule, a repo's own git host rule (G143), the extra deny rule or the worktree.copy deny rule (G141) is missing"; }
 jq -e --arg w "$o/w" '.env.DEVFLOW_WIKI == $w' "$o/.claude/settings.local.json" > /dev/null || fail "the org's own wiki is not in its settings (G99)"
 # The org's own repo (G79) and the kit's old name in its stages (G103): told, not touched, with no identity and no yes; then one commit.

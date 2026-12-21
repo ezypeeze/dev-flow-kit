@@ -39,7 +39,9 @@ git switch -qc feat && echo "// $mark split" > d.js && git add d.js && git commi
 run 2 "git push -u origin feat"; run 2 "bkt pr merge 7"
 # The repo named through a variable or a relative cd is checked too; a folder with no repo, or a PR diff gh cannot read, is refused.
 export WT=$t; run 2 "cd \$WT/repo && git push -u origin feat" /; run 2 "cd \${WT}/anon && git commit -m x" /; run 2 "cd repo && git push" "$t"
-run 2 "git push" "$t"; run 2 "gh pr merge 7"
+run 2 "git push" "$t"; run 2 "gh pr merge 7"; run 2 $'bash <<EOF\ngh pr merge 7\nEOF'
+# A heredoc that is only text (a script's strings) runs nothing (G150).
+run 0 $'python3 - <<\'EOF\'\nprint("gh pr merge 7 and git push --force")\nEOF' "$t"
 git rm -q d.js && git commit -qm resolved && run 0 "git push -u origin feat"
 
 # The base per repo, and a branch cut from a release branch, are checked against what they merge into, not the org's base (G143).
