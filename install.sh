@@ -13,7 +13,6 @@ CONF=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
 SDIR=${XDG_CONFIG_HOME:-$HOME/.config}/$NAME; STATE=$SDIR/state.json
 OLD=agents-dev-flow-kit # the kit's name up to 1.0.0-beta.7: its folders move to the new name (G134)
 for d in "${XDG_CONFIG_HOME:-$HOME/.config}" "${XDG_CACHE_HOME:-$HOME/.cache}"; do [ ! -d "$d/$OLD" ] || [ -e "$d/$NAME" ] || mv "$d/$OLD" "$d/$NAME"; done
-HERDR=${HERDR_APP_HOME:-$HOME/.config/herdr-app}
 REPO=${DEVFLOW_REPO:-ezypeeze/dev-flow-kit} # the kit's GitHub repo; a fork sets its own. DEVFLOW_REF picks a branch or tag; empty is the default.
 SCHEMA=$KIT/plugins/dev-flow/schema/org.schema.json
 MODE=${1:---apply} CHANGES=0 ORG="" NEW_ORGS=()
@@ -279,10 +278,6 @@ desired() {
   { echo "$KIT"; jq -r '.managed[] | select(.k == "link") | .p | select(endswith("/.git/hooks/pre-commit")) | sub("/.git/hooks/pre-commit$"; "")' "$STATE"; } | sort -u |
     while IFS= read -r d; do [ ! "$d" -ef "$r" ] && [ -d "$d/.git" ] && L "$d/.git/hooks/pre-commit" "$d/.githooks/pre-commit"; done || true
   L "$SDIR/bin/mcp-secret" "$root/plugins/dev-flow/scripts/mcp-secret.sh" # a stable path for .mcp.json: ${HOME}/.config/dev-flow-kit/bin/mcp-secret (G145)
-  # Herdr (optional, G70): each mod folder and layout linked into Herdr's home, where Herdr looks for them.
-  if [ "$(st .herdr)" = y ] && [ -d "$HERDR" ]; then
-    for d in "$root"/herdr/mods/* "$root"/herdr/layouts/*.json; do [ -e "$d" ] && L "$HERDR/${d#"$root"/herdr/}" "$d"; done
-  fi
   for o in $(jq -r '.orgs | keys[]' "$STATE"); do
     ORG=$o f=$(st ".orgs[\"$o\"].folder") y=$f/.claude/org.yaml sl=$f/.claude/settings.local.json
     # An org whose config is not valid now keeps what was applied before, so a typo prunes nothing.
@@ -400,9 +395,6 @@ esac
 
 if [ "$MODE" != --uninstall ]; then
   orgs
-  [ ! -d "$HERDR" ] || { answer '["herdr"]' "Install the kit's Herdr layout (orgs sidebar)? (y/n)" y; answer '["free"]' "Herdr's free zone (work tied to no org) opens in which folder? (empty: Herdr's default)" ""
-  ed=$(for e in "${VISUAL:-}" "${EDITOR:-}" code cursor zed subl idea; do [ -n "$e" ] && command -v "${e%% *}" >/dev/null && echo "${e%% *}"; done | awk '!s[$0]++' | paste -sd, - || true) # with pipefail, the last editor missing would stop the script
-  answer '["editor"]' "Herdr's Now panel opens a ticket's review in which editor command? (found: ${ed:-none}; empty: the system's default)" "${ed%%,*}"; }
   if [ ! -f "$SDIR/local.md" ]; then
     if [ "$MODE" = --check ]; then say "would create $SDIR/local.md"; CHANGES=$((CHANGES + 1))
     else cp "$KIT/plugins/dev-flow/templates/local.md" "$SDIR/local.md"; say "created $SDIR/local.md: describe this machine there"; fi
