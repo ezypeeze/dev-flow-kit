@@ -2,6 +2,25 @@
 
 Newest first. From 0.1.0 on, release-please writes each release from the conventional commits; an entry marked `install` (or `[install]` below) needs `install.sh` to run again (G66, G92).
 
+## [1.0.0-beta.10](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.9...v1.0.0-beta.10) (2026-12-21)
+
+
+### Features
+
+* a diagrams skill for Mermaid flows and draw.io components ([#128](https://github.com/ezypeeze/dev-flow-kit/issues/128)) ([c232175](https://github.com/ezypeeze/dev-flow-kit/commit/c232175fe7f875edbae13f1adfe3e91e8c7befda))
+* **hooks:** neutral docs marker and a way to stop the no-docs nudge ([#125](https://github.com/ezypeeze/dev-flow-kit/issues/125)) ([c232175](https://github.com/ezypeeze/dev-flow-kit/commit/c232175fe7f875edbae13f1adfe3e91e8c7befda))
+* **install:** copy a worktree's gitignored files by org globs ([#122](https://github.com/ezypeeze/dev-flow-kit/issues/122)) ([c232175](https://github.com/ezypeeze/dev-flow-kit/commit/c232175fe7f875edbae13f1adfe3e91e8c7befda))
+* **install:** give each repo its own git flow ([#124](https://github.com/ezypeeze/dev-flow-kit/issues/124)) ([c232175](https://github.com/ezypeeze/dev-flow-kit/commit/c232175fe7f875edbae13f1adfe3e91e8c7befda))
+* **install:** name claude.ai connectors and plugin servers as servers ([#123](https://github.com/ezypeeze/dev-flow-kit/issues/123)) ([c232175](https://github.com/ezypeeze/dev-flow-kit/commit/c232175fe7f875edbae13f1adfe3e91e8c7befda))
+* **install:** start MCP servers with tokens from the system's secret store ([#126](https://github.com/ezypeeze/dev-flow-kit/issues/126)) ([c232175](https://github.com/ezypeeze/dev-flow-kit/commit/c232175fe7f875edbae13f1adfe3e91e8c7befda))
+* **repos:** repo docs follow the repo, then the org's norm, then the kit ([#127](https://github.com/ezypeeze/dev-flow-kit/issues/127)) ([c232175](https://github.com/ezypeeze/dev-flow-kit/commit/c232175fe7f875edbae13f1adfe3e91e8c7befda))
+
+
+### Fixes
+
+* **herdr:** empty the Now panel when a shell has the focus ([#121](https://github.com/ezypeeze/dev-flow-kit/issues/121)) ([c232175](https://github.com/ezypeeze/dev-flow-kit/commit/c232175fe7f875edbae13f1adfe3e91e8c7befda))
+* **herdr:** say the cockpit is reading while its orgs load ([#120](https://github.com/ezypeeze/dev-flow-kit/issues/120)) ([c232175](https://github.com/ezypeeze/dev-flow-kit/commit/c232175fe7f875edbae13f1adfe3e91e8c7befda))
+
 ## [1.0.0-beta.9](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.8...v1.0.0-beta.9) (2026-12-18)
 
 
