@@ -209,6 +209,10 @@ orgs() {
       [ "$MODE" = --check ] || [ "$(prompt "Open onboard to set them up? (y/n)" y)" != y ] || onboard "$o" "$f" "org --reconfigure"; }
     q=$(jq -r '[.mcpServers // {} | .. | strings | scan("\\$\\{(\\w+)\\}")[0] | select(startswith("CLAUDE_") | not)] | unique[]' "$f/.mcp.json" 2>/dev/null | while IFS= read -r r; do [ -n "${!r:-}" ] || echo "$r"; done | paste -sd ' ' - || true) # names only, never a value (G111)
     [ -z "$q" ] || say "$o: .mcp.json needs $q, not exported in this shell. Export it in your shell profile, then open a new terminal"
+    # The items the secret launcher reads (G145), checked by name: a value never passes through here.
+    q=$(jq -r '.mcpServers // {} | .[] | if ((.command // "") | endswith("mcp-secret")) then (.args // [] | (index("--") // length) as $i | .[:$i][] | select(test("^[A-Za-z_][A-Za-z0-9_]*=")) | sub("^[^=]*="; ""))
+      elif ((.headersHelper // "") | test("mcp-secret")) then (.headersHelper | split(" ") | last | gsub("[\"'"'"']"; "")) else empty end' "$f/.mcp.json" 2>/dev/null | sort -u | while IFS= read -r r; do "$KIT/plugins/dev-flow/scripts/mcp-secret.sh" --check "$r" 2>/dev/null || echo "$r"; done | paste -sd ' ' - || true)
+    [ -z "$q" ] || say "$o: the system's secret store has no $q. In a terminal, run ~/.config/dev-flow-kit/bin/mcp-secret --store <item> for each"
     answer "[\"orgs\",\"$o\",\"worktrees\"]" "Worktree root for $o:" "$f/.worktrees"
     answer "[\"orgs\",\"$o\",\"git\"]" "Keep $o's config in a git repo in its folder (G79)? (y/n)" y
     # shellcheck disable=SC2046 # one word per CLI name: the org's own needs, then its adapters'
@@ -264,6 +268,7 @@ desired() {
   # The pre-commit hook of each working clone the kit ran from, kept when it runs from another copy; none in an agent's own clone (G107).
   { echo "$KIT"; jq -r '.managed[] | select(.k == "link") | .p | select(endswith("/.git/hooks/pre-commit")) | sub("/.git/hooks/pre-commit$"; "")' "$STATE"; } | sort -u |
     while IFS= read -r d; do [ ! "$d" -ef "$r" ] && [ -d "$d/.git" ] && L "$d/.git/hooks/pre-commit" "$d/.githooks/pre-commit"; done || true
+  L "$SDIR/bin/mcp-secret" "$root/plugins/dev-flow/scripts/mcp-secret.sh" # a stable path for .mcp.json: ${HOME}/.config/dev-flow-kit/bin/mcp-secret (G145)
   # Herdr (optional, G70): each mod folder and layout linked into Herdr's home, where Herdr looks for them.
   if [ "$(st .herdr)" = y ] && [ -d "$HERDR" ]; then
     for d in "$root"/herdr/mods/* "$root"/herdr/layouts/*.json; do [ -e "$d" ] && L "$HERDR/${d#"$root"/herdr/}" "$d"; done
