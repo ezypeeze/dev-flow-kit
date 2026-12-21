@@ -5,7 +5,7 @@ set -uo pipefail
 src=$(cd "$(dirname "$0")/../.." && pwd)
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 mkdir -p "$t/kit" && (cd "$src" && git ls-files -z | xargs -0 tar -cf -) | tar -xf - -C "$t/kit"
-export HOME=$t/sandbox XDG_CONFIG_HOME=$t/sandbox/.config CLAUDE_CONFIG_DIR=$t/sandbox/.claude HERDR_APP_HOME=$t/none
+export HOME=$t/sandbox XDG_CONFIG_HOME=$t/sandbox/.config CLAUDE_CONFIG_DIR=$t/sandbox/.claude
 s=$CLAUDE_CONFIG_DIR/settings.json
 mkdir -p "$CLAUDE_CONFIG_DIR" && echo '{"theme":"dark"}' > "$s" && echo '# mine' > "$CLAUDE_CONFIG_DIR/CLAUDE.md"
 fail() { echo "install test: $*"; exit 1; }
@@ -32,7 +32,7 @@ printf 'requires: { cli: [] }\nactions: { merge: ["Bash(forge merge *)"] }\n' > 
 st=$XDG_CONFIG_HOME/dev-flow-kit/state.json; sj() { jq "$@" "$st" > "$t/st.json" && cp "$t/st.json" "$st"; }
 sj --arg f "$o" '.orgs.solo = {folder: $f, worktrees: ($f + "/.wt"), git: "n", wiki: ($f + "/w")}'
 { i && grep -q "solo: no MCP server.*: atlassian\." "$t/out.log" && grep -qE "(cannot list|has no) .*plugin_p_s" "$t/out.log" && grep -q "onboard org --reconfigure" "$t/out.log"; } || { cat "$t/out.log"; fail "the run with an org failed, or did not send its missing server to onboard (G110) and its connector to Claude Code (G142)"; }
-jq -e '(.permissions.ask | index("Bash(forge merge *)") and index("Bash(gh pr merge *)") and index("mcp__plugin_g_pp__update_dashboard")) and (.permissions.deny | index("Bash(vault kv get *)") and index("Read(**/*.secrets.json)"))' "$o/.claude/settings.json" > /dev/null ||
+jq -e '(.permissions.ask | index("Bash(forge merge *)") and index("Bash(gh pr merge *)") and index("mcp__plugin_g_pp__update_dashboard")) and (.permissions.deny | index("Bash(vault kv get *)") and index("Read(**/*.secrets.json)") and index("Read(//**/*.secrets.json)"))' "$o/.claude/settings.json" > /dev/null ||
   { cat "$t/out.log"; fail "the org adapter's ask rule, a repo's own git host rule (G143), the extra deny rule or the worktree.copy deny rule (G141) is missing"; }
 jq -e --arg w "$o/w" '.env.DEVFLOW_WIKI == $w' "$o/.claude/settings.local.json" > /dev/null || fail "the org's own wiki is not in its settings (G99)"
 # The org's own repo (G79) and the kit's old name in its stages (G103): told, not touched, with no identity and no yes; then one commit.

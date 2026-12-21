@@ -19,7 +19,7 @@ Report in this order, with counts and up to five examples each:
 4. **Broken links** and links to repos, pages or files that no longer exist.
 5. **Structure:** no schema (`AGENTS.md`), no index or a stale one, no log, folders that mix kinds, names that do not say what is inside.
 6. **Properties:** notes without frontmatter, the same meaning under different keys, values outside the wiki's closed lists, mixed languages.
-7. **Stale:** facts not verified for a long time, values that change copied into the text.
+7. **Stale:** facts not verified for a long time, values that change copied into the text. When those notes cite a team source, offer `sync.md` for them.
 
 ## 3. Propose
 

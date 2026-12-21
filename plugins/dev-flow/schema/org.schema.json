@@ -40,7 +40,8 @@
           "id": { "$ref": "#/$defs/id" },
           "skill": { "type": "string", "pattern": "^([a-z0-9-]+:)?[a-z0-9-]+$" },
           "status": { "type": "string", "description": "The tracker's list or status name for this stage." },
-          "exit": { "$ref": "#/$defs/gate" }
+          "exit": { "$ref": "#/$defs/gate" },
+          "assign": { "$ref": "#/$defs/id", "description": "Optional: who gets the ticket when this stage starts. A role whose people are listed under People in the org's CLAUDE.local.md, or me for the user (G152)." }
         }
       }
     },

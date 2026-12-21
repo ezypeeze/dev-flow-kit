@@ -2,6 +2,7 @@
   "permissions": {
     "deny": [
       "Read(**/.env*)",
+      "Read(//**/.env*)",
       "Read(~/.ssh/**)",
       "Read(~/.aws/**)",
       "Read(~/.azure/**)",
@@ -13,6 +14,7 @@
       "Read(~/.config/gh/**)",
       "Read(~/.codex/auth.json)",
       "Read(**/*.pem)",
+      "Read(//**/*.pem)",
       "Read(~/.cache/dev-flow-kit/browser/**)",
       "Read(~/.claude.json)",
       "Edit(~/.claude.json)",

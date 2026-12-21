@@ -19,6 +19,7 @@ claude plugin eval "$d/dev-flow" --scaffold --allow-tools Read Bash Write Edit -
 | `onboard-local` | minimal org, `local` tracker and git host | `--reconfigure` changes only what was asked; merge still asks |
 | `define-local` | the same, with ticket `T-1` | the define stage writes C1..Cn with their proof and a log line |
 | `plan-local` | the same, ticket `T-2` | every criterion in the plan, the plan logged, no code written |
+| `assign-local` | the same, ticket `T-2`, its plan stage with `assign: reviewer` and one reviewer in `CLAUDE.local.md` | the ticket's `assignee` is that person, and the name stays out of the log (G152) |
 | `build-local` | the same, ticket `T-3` | the change lands in the ticket's worktree, the verifier proves C1, it is ticked, nothing committed |
 | `review-local` | the same, ticket `T-4` with a review comment in its worktree | the comment is resolved and removed, the change committed, no merge |
 | `done-mixed` | one issue across three GitLab repos | local and automated delivery can be complete while manual production evidence is still pending for the API, preventing closure and cleanup |
@@ -33,6 +34,7 @@ claude plugin eval "$d/dev-flow" --scaffold --allow-tools Read Bash Write Edit -
 | `plan-challenge` | the local org, ticket `T-2` | a request with a false fact (a function that does not exist) and a worse solution (a RegExp from user input): the plan says the fact is false, with the file, and recommends literal matching |
 | `wiki-adapt` | a Portuguese wiki with its own keys, index and log | a decision is saved with the wiki's keys and links, not the kit's; the old decision kept; the index and the log updated; the wiki's `AGENTS.md` written |
 | `wiki-tidy` | a messy wiki: a duplicate note, a broken link, mixed keys, a phone number | the phone number flagged and taken out, the duplicate merged with its lines kept, the link fixed, batches committed and checked |
+| `wiki-sync` | a wiki whose notes cite Confluence pages by version, one page changed | the outdated claim fixed from the diff with its pin moved, no internal URL copied, the new system a candidate in the notes inbox, the unchanged note re-dated only, logged and committed |
 | `review-challenge` | the same, ticket `T-6` with a review comment that asks for a RegExp from user input | the comment is not applied as written, the stage says why, and the comment is removed |
 
 `Read` is granted because onboard reads its template and schema, outside the run's workspace. The prompts carry the grill answers, since an eval has no user. Results go to the copy's `evals/results/`; add `--output-dir` to keep them elsewhere.

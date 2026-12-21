@@ -20,13 +20,14 @@ The contract is fixed; the adapter is the org's. Never call a tracker's tools or
 | `comment` | ticket key, text | where it was written |
 | `tick` | ticket key, criterion id, proof | the criterion's new state; the proof is a command, output or link that could have failed, with secrets, tokens, auth headers, cookies and personal data written as `<REDACTED>` |
 | `create` | title, description, list or type, optional parent | the new key; findings outside a ticket go to `ideas`; the text names behaviour, not file paths or line numbers |
+| `assign` | ticket key, a person, `me`, or none to unassign | the ticket's new assignee, read back; a name the tracker resolves to several people or none is shown to the user, never guessed |
 
 ## The local ticket file
 
-After every `read` and `move`, in every org, keep `<org folder>/.tickets/<KEY>.md` (format in `adapters/local.md`) in step: the cockpit board reads it (G112). Create it when missing, with only the frontmatter `key`, `title`, `status` and `url`; change only those lines in one that exists.
+After every `read` and `move`, in every org, keep `<org folder>/.tickets/<KEY>.md` (format in `adapters/local.md`) in step: it is the machine's near-real-time view of each ticket (key, title, status and link), which any local tool, such as a terminal sidebar the user sets up, can read without asking the tracker (G112, G155). Create it when missing, with only the frontmatter `key`, `title`, `status` and `url`; change only those lines in one that exists.
 
-- `key` is the org's own key, the one the adapter's recipe names, even when the ticket came as a link or a tracker id (the cockpit starts a session that way when it does not know the key yet, and names the session after the file's key).
-- `url` is the ticket's link in the tracker, when it has one: the cockpit finds the ticket by it.
+- `key` is the org's own key, the one the adapter's recipe names, even when the ticket came as a link or a tracker id, so a tool can name a session after it.
+- `url` is the ticket's link in the tracker, when it has one, so a tool can find the ticket by it.
 
 - `status` is the `status` of the ticket's stage in `org.yaml`, or the stage's `id` when it has none. When the tracker's status maps to no stage, keep the file's value; in a new file use the stage being run, else leave it out. It follows the work's stage even when the client's tracker is not moved.
 - In an own org with a remote tracker it is a cache: nothing else goes in it, and the tracker wins when they differ. It is a local file, so no `tracker_write` gate applies.
@@ -45,6 +46,16 @@ It holds no secret, token or personal data (`<REDACTED>`, as in any ticket text)
 ## Stage start
 
 A stage that starts on a ticket moves it to that stage (G114), so the board shows where the work is: once the stage's entry checks pass, `move` the ticket to the stage's id when it stands in an earlier stage, in the `ideas` list or in a status that maps to no stage. Never move it back from a later stage, and never at the start of the last stage (it moves when it closes). In client mode only the local ticket file's `status` changes. The `tracker_write` gate applies as to any `move`.
+
+## Assignment
+
+Optional, per stage and per ticket (G152). A stage with `assign: <role>` in `org.yaml` gives the ticket to that role when it starts, after the move above, unless the ticket already stands in a later stage:
+
+- `me` is the user running the session, as the tracker knows them. Any other role is a line under `## People` in `<org folder>/CLAUDE.local.md`, which never leaves the machine: `- <role>: <person>, <person>`, each person as the tracker resolves them (a display name, an email or the tracker's id). People never go in `org.yaml`, which is versioned.
+- One person: `assign` to them. Several: ask which one for this ticket, one question with each person and "leave it as it is" as options. The role missing from `## People`, or no `## People`: say so in one line and go on without assigning.
+- Skip when the ticket's assignee already is one of the role's people.
+- The user can ask at any time to assign a ticket to anyone, in any stage, with or without `assign` in `org.yaml`: run `assign` with that person.
+- The assignee is personal data: never write it in a comment or in the local ticket file's cache. The `tracker_write` gate applies; in client mode, assigning on the client's tracker is like `move` (show it and get a yes).
 
 ## Writing
 
