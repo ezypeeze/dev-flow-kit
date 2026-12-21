@@ -26,6 +26,7 @@ git:
   adapter: local            # github, bitbucket or local, or auto to discover per repo (G102)
   base: main
   branch: "{type}/{ticket}-{slug}"
+  # branch_no_ticket: "{type}/{slug}"  # a change no ticket covers, such as docs (G158)
   merge: squash
   # release: "release/*"     # release branches: a fix to a released version starts from one and goes back to it
   # types: { fix: bugfix }    # the {type} word when not the conventional type

@@ -33,7 +33,9 @@ Only source repos (apps and packages) get docs. A deploy-config repo, one that o
 
 Decline an org or project folder above the repos: its `AGENTS.md` is a map of what lies below, written by the `onboard` skill, not this one. Offer to run per repo instead.
 
-Do not branch, commit, push or open a PR: the user sequences docs changes. Leave edits unstaged; renames are the exception, since `git mv` stages them to keep the rename. Say so in the report.
+Where to write: in an org (`$DEVFLOW_ORG_CONFIG` is set), never in the base checkout, which other sessions read and pull (G158). Ask once which ticket covers the docs, or none, and write in that ticket's worktree, or in one with no ticket (`dev-flow:git-host` `branch`, type `docs`, slug `<repo>-docs`); reuse the worktree when it exists. Outside an org, and in local-only mode, write in the checkout. The version line always goes in the base checkout's `CLAUDE.local.md` (or its index), where the session-start check reads it.
+
+Do not commit, push or open a PR: leave edits unstaged for the user to read; renames are the exception, since `git mv` stages them to keep the rename. Say so in the report, with the worktree path and the next step, `/dev-flow:review <ticket or folder name>`, which commits and opens the PR.
 
 ## Local-only mode (client repos)
 

@@ -180,6 +180,7 @@
         "adapter": { "$ref": "#/$defs/id" },
         "base": { "type": "string", "minLength": 1, "description": "The branch work starts from and merges into." },
         "branch": { "type": "string", "pattern": "\\{ticket\\}", "description": "The work branch: {type}, {ticket}, {slug}." },
+        "branch_no_ticket": { "type": "string", "pattern": "\\{slug\\}", "not": { "pattern": "\\{ticket\\}" }, "description": "The branch of a change no ticket covers (G158): {type}, {slug}. Default {type}/{slug}." },
         "merge": { "enum": ["squash", "merge-commit", "rebase"] },
         "release": { "type": "string", "minLength": 1, "description": "A glob of the release branches (release/*): a fix to a released version starts from one and its PR goes back to it (G143)." },
         "types": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" }, "description": "The {type} word per kind of change, when not the conventional type: { feat: feature, fix: bugfix }." }
