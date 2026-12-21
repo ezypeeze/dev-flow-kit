@@ -50,7 +50,8 @@ words=$(mktemp); trap 'rm -f "$words"' EXIT
 { [ -f "${DEVFLOW_DENYLIST:-$HOME/.config/dev-flow-kit/denylist.txt}" ] && cat "${DEVFLOW_DENYLIST:-$HOME/.config/dev-flow-kit/denylist.txt}"
   state=${XDG_CONFIG_HOME:-$HOME/.config}/dev-flow-kit/state.json
   [ -f "$state" ] && jq -r '.orgs | keys[]' "$state"
-  git log --format='%an' 2>/dev/null; git config user.name
+  # Automation authors (Renovate, any [bot]) are tool names the docs use, not people.
+  git log --format='%an' 2>/dev/null | grep -viE '^renovate$|\[bot\]$'; git config user.name
 } | tr ' ' '\n' | sed 's/[[:space:]]//g' | awk 'length($0) >= 3' | sort -u > "$words"
 if [ -s "$words" ]; then
   # The repo's own GitHub address (owner/name) is public and may appear, so it is taken out before the check, with its old name (the changelog's links).
