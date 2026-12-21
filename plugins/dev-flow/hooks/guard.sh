@@ -50,8 +50,9 @@ base() { # The branch the work merges into: the repo's git.base in the org's rep
     r=${r#"$o"/}; k=$r # the repo's own key, else the first glob key that matches it (G151)
     # shellcheck disable=SC2053 # the key is a glob on purpose
     R=$r yq -e '.repos | has(strenv(R))' "$DEVFLOW_ORG_CONFIG" >/dev/null 2>&1 || while IFS= read -r x; do [[ $r == $x ]] && { k=$x; break; }; done < <(yq '.repos // {} | keys | .[]' "$DEVFLOW_ORG_CONFIG" 2>/dev/null)
-    r=$k; b=$(R=$r yq '.repos[strenv(R)].git.base // .git.base // ""' "$DEVFLOW_ORG_CONFIG" 2>/dev/null)
-    p=$(R=$r yq '.repos[strenv(R)].git.release // .git.release // ""' "$DEVFLOW_ORG_CONFIG" 2>/dev/null)
+    # The key is matched exactly: .repos[strenv(R)] reads a * in it as a yq wildcard over the other keys.
+    r=$k; b=$(R=$r yq '(.repos // {} | to_entries | map(select(.key == strenv(R))) | .[0].value.git.base) // .git.base // ""' "$DEVFLOW_ORG_CONFIG" 2>/dev/null)
+    p=$(R=$r yq '(.repos // {} | to_entries | map(select(.key == strenv(R))) | .[0].value.git.release) // .git.release // ""' "$DEVFLOW_ORG_CONFIG" 2>/dev/null)
   fi
   if [ -n "$b" ] && g rev-parse -q --verify "origin/$b" >/dev/null; then b=origin/$b; else b=$(g rev-parse --abbrev-ref origin/HEAD) || b=origin/main; fi
   for c in "$b" $([ -n "$p" ] && g for-each-ref --sort=-committerdate --count=5 --format='%(refname:short)' "refs/remotes/origin/$p"); do
