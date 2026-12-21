@@ -48,7 +48,7 @@ git rm -q d.js && git commit -qm resolved && run 0 "git push -u origin feat"
 git switch -qc develop main && echo "// $mark d" > e.js && git add e.js && git commit -qm e && git push -q origin develop
 git switch -qc f2 && echo f > f.txt && git add f.txt && git commit -qm f && run 2 "git push"
 mkdir -p "$t/.claude" && export DEVFLOW_ORG_CONFIG=$t/.claude/org.yaml && printf 'git: { base: main }\nrepos: { repo: { git: { base: develop } } }\n' > "$DEVFLOW_ORG_CONFIG" && run 0 "git push"
-printf 'git: { base: main }\nrepos: { "x*": { git: { base: main } }, "r*": { git: { base: develop } } }\n' > "$DEVFLOW_ORG_CONFIG" && run 0 "git push" # a glob key (G151)
+printf 'git: { base: main }\nrepos: { "x*": { git: { base: main } }, "r*": { git: { base: develop } }, rx: { git: { base: main } } }\n' > "$DEVFLOW_ORG_CONFIG" && run 0 "git push" # a glob key, read as a key and not as a yq wildcard over rx (G151)
 printf 'git: { base: main }\nrepos: { "x*": { git: { base: develop } } }\n' > "$DEVFLOW_ORG_CONFIG" && run 2 "git push"
 git switch -qc release/1 main && echo "// $mark r" > g.js && git add g.js && git commit -qm g && git push -q origin release/1
 git switch -qc f3 && echo h > h.txt && git add h.txt && git commit -qm h && run 2 "git push"
