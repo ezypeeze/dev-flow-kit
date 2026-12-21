@@ -29,6 +29,8 @@ The how-to-prove reference can be a file the repo already has: one that covers l
 
 One repository per run. The argument is a repo path; with none, use the repo of the working directory (`git rev-parse --show-toplevel`).
 
+Only source repos (apps and packages) get docs. A deploy-config repo, one that only holds what is deployed where (`Chart.yaml`, `values-*.yaml`, `kustomization.yaml`, an Argo CD `Application`, Terraform), and a repo whose `AGENTS.md` or `CLAUDE.local.md` says `docs-layout: none` get none: say so and stop (G157). Its app's docs say how it is deployed.
+
 Decline an org or project folder above the repos: its `AGENTS.md` is a map of what lies below, written by the `onboard` skill, not this one. Offer to run per repo instead.
 
 Do not branch, commit, push or open a PR: the user sequences docs changes. Leave edits unstaged; renames are the exception, since `git mv` stages them to keep the rename. Say so in the report.
