@@ -19,6 +19,7 @@ Card keys are a board prefix and a number (`<PREFIX>-<n>`); `tracker.boards` lis
 | `move` | Move the card to the list named by the stage's `status`. |
 | `comment` | Add a comment to the card. |
 | `tick` | Mark the checklist item C<n> complete, then comment "C<n> ✓ <proof>". |
+| `assign` | The card's members are its assignees. Not checked against the live server: look for a `trelloWriteCard` action that adds or removes a member; without one, say the server cannot assign and stop. |
 | `create` | Create the card on the right board's list (`ideas` for findings outside a ticket); add the "Acceptance criteria" checklist when criteria are known; for a child on another board, add "Needed by" / "Waits for" lines to both cards. |
 
 A "waiting on the user" label, when the org uses one (its `AGENTS.md` says so), is set when the agent stops waiting on the user and removed when answered.
