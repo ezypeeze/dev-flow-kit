@@ -1,6 +1,6 @@
 # GitHub adapter
 
-With the authenticated `gh` CLI (`gh auth status` first; if it fails, tell the user to run `gh auth login`). Run `gh` from inside the worktree or pass `-R <owner>/<repo>`.
+With the authenticated `gh` CLI (`gh auth status` first; if it fails, tell the user to run `gh auth login`). With several accounts logged in, the active one acts: when it cannot see the repo (`gh repo view <owner>/<repo> --json name` fails) and another account is logged in, stop and give `gh auth switch --user <account>`; never switch it yourself (G149). Run `gh` from inside the worktree or pass `-R <owner>/<repo>`.
 
 | Operation | Recipe |
 |---|---|

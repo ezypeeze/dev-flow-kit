@@ -66,7 +66,7 @@ What made a stage slow or unprovable, said once so the flow gets better in any o
 
 - One line: `- [proposed] Friction: <what blocked> — <the smallest fix> — <what it unblocks> (<ticket>, <date>)`.
 - Each stage's closing note ends with `Friction: <the idea added, or none>`, so a stage that skipped this shows it. A failed command, a wait or a workaround in the stage is evidence enough; "none" means none of those happened.
-- Where: `ideas` from `org.yaml` (a list or board in an own org, through `create`); in client mode, or with no `ideas`, the local file `<org folder>/.claude/ideas.md`, created when missing. A client's ideas are proposals the user takes to the team, never our PRs.
+- Where: `ideas` from `org.yaml`: a list or board in an own org, through `create`; `notes`, the file `ideas.md` in `$DEVFLOW_NOTES` (in its `wiki_org` folder when set), created when missing; in client mode, or with no `ideas`, the local file `<org folder>/.claude/ideas.md`, created when missing. A client's ideas are proposals the user takes to the team, never our PRs.
 - Before adding, read the list: skip what is already there; never repeat a `[declined]` one unless its cause changed, and then say what changed. The user changes the state (`[accepted]`, `[declined]`); nothing reminds them.
 
 ## Gates
