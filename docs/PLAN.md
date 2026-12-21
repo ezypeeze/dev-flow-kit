@@ -21,7 +21,7 @@ dev-flow-kit/                           generic only: no org data, names or mach
     skills/<stage>/SKILL.md           define, plan, build, review, handoff, environment, release, done (G75, G94)
     skills/tracker|git-host|observe|wiki/  contract + adapters/<name>.md and <name>.yaml (G73, G74, G99)
     skills/onboard/                   org, project, repo scopes (G70, G77)
-    skills/<other>/                   brainstorm, debug, tidy, comments, decide, dependencies, design-fixes,
+    skills/<other>/                   brainstorm, debug, tidy, comments, decide, dependencies, design-fixes, diagrams,
                                       security-rules, save-lesson, repo-context
     agents/*.md                       verifier, architect, builder (G30, G60)
     schema/org.schema.json            strict, schema: 1, x- extras (G81)
