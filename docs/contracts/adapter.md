@@ -49,6 +49,7 @@ actions:                         # one key per gate; its patterns become ask rul
 - **`actions`:** the keys are gate names (`commit`, `push`, `pr`, `merge`, `tracker_write`, `deploy`, `release`). A read-only adapter has `actions: {}`.
 - **Gates:** `merge` is always ask (G32), so include the merge commands the team uses.
 - **Tracker adapters** list MCP tool names, or `"*"` for every tool of the server.
+- **`requires.mcp`** is the server as its tools are named, `mcp__<server>__<tool>`: a name in `.mcp.json`, a claude.ai connector (`claude_ai_<name>`) or a plugin's server (`plugin_<plugin>_<server>`). The org's `server` key overrides it; `install.sh` finds the last two in `claude mcp list` (G142).
 - **Git-host and observe adapters** list full permission rules.
 
 ## Checks before using it
