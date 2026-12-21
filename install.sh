@@ -13,7 +13,6 @@ CONF=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
 SDIR=${XDG_CONFIG_HOME:-$HOME/.config}/$NAME; STATE=$SDIR/state.json
 OLD=agents-dev-flow-kit # the kit's name up to 1.0.0-beta.7: its folders move to the new name (G134)
 for d in "${XDG_CONFIG_HOME:-$HOME/.config}" "${XDG_CACHE_HOME:-$HOME/.cache}"; do [ ! -d "$d/$OLD" ] || [ -e "$d/$NAME" ] || mv "$d/$OLD" "$d/$NAME"; done
-HERDR=${HERDR_APP_HOME:-$HOME/.config/herdr-app}
 REPO=${DEVFLOW_REPO:-ezypeeze/dev-flow-kit} # the kit's GitHub repo; a fork sets its own. DEVFLOW_REF picks a branch or tag; empty is the default.
 SCHEMA=$KIT/plugins/dev-flow/schema/org.schema.json
 MODE=${1:---apply} CHANGES=0 ORG="" NEW_ORGS=()
@@ -97,8 +96,13 @@ candidates() { # Onboarded org folders not yet added, then folders with two or m
     -o -type d -name .git -print 2>/dev/null | sed 's|/[^/]*/\.git$||' | awk '{ print; sub(/\/[^\/]*$/, ""); print }' |
     sort | uniq -c | awk '$1 >= 2 { sub(/^ *[0-9]+ /, ""); print }'; } | awk '!s[$0]++' | grep "^$HOME/." | grep -vxF -e "$(jq -r '.orgs[].folder' "$STATE")" || true
 }
+lang() { # The system's language as a BCP 47 tag, so a session opened on a bare command answers in it (G148)
+  local l; l=$(defaults read -g AppleLanguages 2>/dev/null | sed -n '2s/[^A-Za-z-]//gp') || true
+  [ -n "$l" ] || { l=${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}; l=${l%%.*}; l=${l//_/-}; }
+  case $l in "" | C | POSIX) ;; *) echo "$l" ;; esac
+}
 onboard() { # Opens Claude Code in the org folder on the onboard skill; the user leaves with /exit (G78).
-  local p="/dev-flow:onboard $3"
+  local l p; l=$(lang); p="/dev-flow:onboard $3${l:+ lang=$l}"
   command -v claude >/dev/null && [ -t 0 ] || { say "$1: open Claude Code in $2 and run $p"; return 0; }
   echo "Opening Claude Code on $p in $2. Leave with /exit to come back here." >&2
   (cd "$2" && claude "$p") || true
@@ -248,6 +252,11 @@ ask_rules() { # Gates x adapters (G73). An auto git host or tracker takes every 
       done)
     if [ -n "$r" ]; then echo "$r"; else say "$(yq .name "$y"): gate $g is ask, but no adapter rule enforces it (extra_ask can)"; fi
   done
+  # A read-only source on a server that also writes (a plugin's Grafana): its write tools always ask (G150).
+  yq '.observe // [] | .[] | select(.adapter != "auto") | .adapter + " " + (.server // "")' "$y" | while read -r a srv; do
+    a=$(adapter "${y%/.claude/org.yaml}" observe "$a"); [ -n "$srv" ] || srv=$(yq '.requires.mcp // ""' "$a")
+    yq '.writes // [] | .[]' "$a" | while IFS= read -r t; do echo "mcp__${srv}__$t"; done
+  done
   yq '.extra_ask // [] | .[]' "$y"
 }
 
@@ -269,10 +278,6 @@ desired() {
   { echo "$KIT"; jq -r '.managed[] | select(.k == "link") | .p | select(endswith("/.git/hooks/pre-commit")) | sub("/.git/hooks/pre-commit$"; "")' "$STATE"; } | sort -u |
     while IFS= read -r d; do [ ! "$d" -ef "$r" ] && [ -d "$d/.git" ] && L "$d/.git/hooks/pre-commit" "$d/.githooks/pre-commit"; done || true
   L "$SDIR/bin/mcp-secret" "$root/plugins/dev-flow/scripts/mcp-secret.sh" # a stable path for .mcp.json: ${HOME}/.config/dev-flow-kit/bin/mcp-secret (G145)
-  # Herdr (optional, G70): each mod folder and layout linked into Herdr's home, where Herdr looks for them.
-  if [ "$(st .herdr)" = y ] && [ -d "$HERDR" ]; then
-    for d in "$root"/herdr/mods/* "$root"/herdr/layouts/*.json; do [ -e "$d" ] && L "$HERDR/${d#"$root"/herdr/}" "$d"; done
-  fi
   for o in $(jq -r '.orgs | keys[]' "$STATE"); do
     ORG=$o f=$(st ".orgs[\"$o\"].folder") y=$f/.claude/org.yaml sl=$f/.claude/settings.local.json
     # An org whose config is not valid now keeps what was applied before, so a typo prunes nothing.
@@ -291,7 +296,7 @@ desired() {
     for d in wiki notes; do r=$(st ".orgs[\"$o\"].$d"); [ -z "$r" ] || V "$sl" "[\"env\",\"DEVFLOW_$(tr '[:lower:]' '[:upper:]' <<< "$d")\"]" "$(str "$r")"; done # the org's own folders win (G99)
     [ "$(yq .client "$y")" = true ] && V "$f/.claude/settings.json" "[\"enabledPlugins\",\"dev-flow-client@$NAME\"]" true
     ask_rules "$y" | sort -u | while IFS= read -r r; do A "$f/.claude/settings.json" '["permissions","ask"]' "$r"; done
-    yq '(.extra_deny // []) + ((.worktree.copy // []) | map("Read(**/" + sub(".*/"; "") + ")")) | .[]' "$y" | while IFS= read -r r; do A "$f/.claude/settings.json" '["permissions","deny"]' "$r"; done
+    yq '(.extra_deny // []) + ((.worktree.copy // []) | map(sub(".*/"; "") | ("Read(**/" + .  + ")", "Read(//**/" + . + ")"))) | .[]' "$y" | while IFS= read -r r; do A "$f/.claude/settings.json" '["permissions","deny"]' "$r"; done
     yq -o=json -I=0 '.local_mcp // [] | .[]' "$y" |
       while IFS= read -r r; do item --arg k mcp --arg dir "$f" --argjson m "$r"; done
   done
@@ -390,9 +395,6 @@ esac
 
 if [ "$MODE" != --uninstall ]; then
   orgs
-  [ ! -d "$HERDR" ] || { answer '["herdr"]' "Install the kit's Herdr layout (orgs sidebar)? (y/n)" y; answer '["free"]' "Herdr's free zone (work tied to no org) opens in which folder? (empty: Herdr's default)" ""
-  ed=$(for e in "${VISUAL:-}" "${EDITOR:-}" code cursor zed subl idea; do [ -n "$e" ] && command -v "${e%% *}" >/dev/null && echo "${e%% *}"; done | awk '!s[$0]++' | paste -sd, - || true) # with pipefail, the last editor missing would stop the script
-  answer '["editor"]' "Herdr's Now panel opens a ticket's review in which editor command? (found: ${ed:-none}; empty: the system's default)" "${ed%%,*}"; }
   if [ ! -f "$SDIR/local.md" ]; then
     if [ "$MODE" = --check ]; then say "would create $SDIR/local.md"; CHANGES=$((CHANGES + 1))
     else cp "$KIT/plugins/dev-flow/templates/local.md" "$SDIR/local.md"; say "created $SDIR/local.md: describe this machine there"; fi
@@ -414,6 +416,16 @@ while IFS= read -r i <&3; do
   CHANGES=$((CHANGES + 1)); say "apply: $(desc "$i")"
   [ "$MODE" = --check ] || apply "$i"
 done 3< "$DES"
+installed() { # plugin key, project folder or "": Claude Code lists it installed in that scope (G148)
+  jq -e --arg k "$1" --arg d "$2" '.plugins[$k] // [] | any(if $d == "" then .scope == "user" else .projectPath == $d end)' "${CLAUDE_CODE_PLUGIN_CACHE_DIR:-$CONF/plugins}/installed_plugins.json" >/dev/null 2>&1
+}
+# Settings that enable a plugin do not install it: a run from a clone, or a plugin removed by hand, needs the install (G148).
+[ "$MODE" = --uninstall ] || ! command -v claude >/dev/null || for o in "" $(jq -r '.orgs | keys[]' "$STATE"); do
+  f=""; p=dev-flow; [ -z "$o" ] || { f=$(st ".orgs[\"$o\"].folder"); p=dev-flow-client; [ "$(yq '.client // false' "$f/.claude/org.yaml" 2>/dev/null)" = true ] || continue; }
+  installed "$p@$NAME" "$f" && continue
+  CHANGES=$((CHANGES + 1)); say "apply: install the $p plugin${o:+ in $o}"; [ "$MODE" = --check ] && continue
+  (cd "${f:-.}" && claude plugin install -s "$([ -z "$o" ] && echo user || echo project)" "$p@$NAME") </dev/null >&2 || say "run${o:+ in $f}: claude plugin install -s $([ -z "$o" ] && echo user || echo project) $p@$NAME"
+done
 if [ -n "$(clone "$OLD")" ]; then # the marketplace under the kit's old name, with the plugins it installed (G134)
   CHANGES=$((CHANGES + 1)); say "remove: the $OLD marketplace"
   if [ "$MODE" != --check ]; then

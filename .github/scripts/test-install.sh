@@ -5,10 +5,12 @@ set -uo pipefail
 src=$(cd "$(dirname "$0")/../.." && pwd)
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 mkdir -p "$t/kit" && (cd "$src" && git ls-files -z | xargs -0 tar -cf -) | tar -xf - -C "$t/kit"
-export HOME=$t/sandbox XDG_CONFIG_HOME=$t/sandbox/.config CLAUDE_CONFIG_DIR=$t/sandbox/.claude HERDR_APP_HOME=$t/none
+export HOME=$t/sandbox XDG_CONFIG_HOME=$t/sandbox/.config CLAUDE_CONFIG_DIR=$t/sandbox/.claude
 s=$CLAUDE_CONFIG_DIR/settings.json
 mkdir -p "$CLAUDE_CONFIG_DIR" && echo '{"theme":"dark"}' > "$s" && echo '# mine' > "$CLAUDE_CONFIG_DIR/CLAUDE.md"
 fail() { echo "install test: $*"; exit 1; }
+# A stand-in claude that records plugin installs where Claude Code does, and lists no MCP server.
+mkdir -p "$t/bin" && printf '#!/usr/bin/env bash\n[ "$1 $2" = "plugin install" ] || exit 0\nf=$CLAUDE_CONFIG_DIR/plugins/installed_plugins.json; mkdir -p "${f%%/*}"; [ -s "$f" ] || echo "{}" > "$f"\njq --arg k "$5" --arg s "$4" --arg d "$PWD" ".plugins[\\$k] += [{scope: \\$s, projectPath: \\$d}]" "$f" > "$f.t" && mv "$f.t" "$f"\n' > "$t/bin/claude" && chmod +x "$t/bin/claude" && export PATH=$t/bin:$PATH
 i() { "$t/kit/install.sh" "$@" < /dev/null > "$t/out.log" 2>&1; }
 
 mkdir -p "$XDG_CONFIG_HOME/agents-dev-flow-kit" && echo '# old' > "$XDG_CONFIG_HOME/agents-dev-flow-kit/local.md" # the old name (G134)
@@ -17,6 +19,7 @@ i || { cat "$t/out.log"; fail "the first run failed"; }
 [ "$(cat "$CLAUDE_CONFIG_DIR/CLAUDE.md")" = "# mine" ] || fail "the user's own global instructions were changed (G105)"
 jq -e '.enabledPlugins["dev-flow@dev-flow-kit"] and .theme == "dark" and (.permissions.deny | length > 0)' "$s" > /dev/null ||
   fail "the user settings were not merged"
+jq -e '.plugins["dev-flow@dev-flow-kit"][0].scope == "user"' "$CLAUDE_CONFIG_DIR/plugins/installed_plugins.json" > /dev/null || fail "the enabled plugin was not installed (G148)"
 { i && grep -q "Nothing to change" "$t/out.log"; } || { cat "$t/out.log"; fail "a second run changed something"; }
 i --check || { cat "$t/out.log"; fail "--check is not clean after a run"; }
 jq 'del(.permissions.deny[0])' "$s" > "$t/s.json" && cp "$t/s.json" "$s"
@@ -24,12 +27,12 @@ i --check && fail "--check missed a removed deny rule"
 # An org with its own git-host adapter (G98) and an extra deny rule: both reach the org's settings.
 o=$t/sandbox/org && mkdir -p "$o/.claude/adapters/git-host" "$o/r1/.git" "$o/r2/.git"
 sed 's/adapter: local, base/adapter: forge, base/' "$t/kit/plugins/dev-flow/evals/fixtures/orgs/local-only/expected.org.yaml" > "$o/.claude/org.yaml"
-printf 'extra_deny: ["Bash(vault kv get *)"]\nknowledge: [{ adapter: confluence }]\nrequires: { connector: [plugin_p_s] }\nworktree: { copy: ["src/**/*.secrets.json"] }\nrepos: { r2: { git: { adapter: github, base: develop } } }\n' >> "$o/.claude/org.yaml"
+printf 'extra_deny: ["Bash(vault kv get *)"]\nknowledge: [{ adapter: confluence }]\nrequires: { connector: [plugin_p_s] }\nworktree: { copy: ["src/**/*.secrets.json"] }\nobserve: [{ id: g-pp, adapter: grafana, server: plugin_g_pp }]\nrepos: { r2: { git: { adapter: github, base: develop } } }\n' >> "$o/.claude/org.yaml"
 printf 'requires: { cli: [] }\nactions: { merge: ["Bash(forge merge *)"] }\n' > "$o/.claude/adapters/git-host/forge.yaml"
 st=$XDG_CONFIG_HOME/dev-flow-kit/state.json; sj() { jq "$@" "$st" > "$t/st.json" && cp "$t/st.json" "$st"; }
 sj --arg f "$o" '.orgs.solo = {folder: $f, worktrees: ($f + "/.wt"), git: "n", wiki: ($f + "/w")}'
 { i && grep -q "solo: no MCP server.*: atlassian\." "$t/out.log" && grep -qE "(cannot list|has no) .*plugin_p_s" "$t/out.log" && grep -q "onboard org --reconfigure" "$t/out.log"; } || { cat "$t/out.log"; fail "the run with an org failed, or did not send its missing server to onboard (G110) and its connector to Claude Code (G142)"; }
-jq -e '(.permissions.ask | index("Bash(forge merge *)") and index("Bash(gh pr merge *)")) and (.permissions.deny | index("Bash(vault kv get *)") and index("Read(**/*.secrets.json)"))' "$o/.claude/settings.json" > /dev/null ||
+jq -e '(.permissions.ask | index("Bash(forge merge *)") and index("Bash(gh pr merge *)") and index("mcp__plugin_g_pp__update_dashboard")) and (.permissions.deny | index("Bash(vault kv get *)") and index("Read(**/*.secrets.json)") and index("Read(//**/*.secrets.json)"))' "$o/.claude/settings.json" > /dev/null ||
   { cat "$t/out.log"; fail "the org adapter's ask rule, a repo's own git host rule (G143), the extra deny rule or the worktree.copy deny rule (G141) is missing"; }
 jq -e --arg w "$o/w" '.env.DEVFLOW_WIKI == $w' "$o/.claude/settings.local.json" > /dev/null || fail "the org's own wiki is not in its settings (G99)"
 # The org's own repo (G79) and the kit's old name in its stages (G103): told, not touched, with no identity and no yes; then one commit.

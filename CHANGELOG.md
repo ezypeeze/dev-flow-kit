@@ -2,6 +2,41 @@
 
 Newest first. From 0.1.0 on, release-please writes each release from the conventional commits; an entry marked `install` (or `[install]` below) needs `install.sh` to run again (G66, G92).
 
+## [1.0.0-beta.13](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.12...v1.0.0-beta.13) (2026-12-21)
+
+
+### Fixes
+
+* **tracker:** the local ticket file follows the stage that runs ([#147](https://github.com/ezypeeze/dev-flow-kit/issues/147)) ([745db31](https://github.com/ezypeeze/dev-flow-kit/commit/745db3132a551a492717835fa526fed0fec133c2))
+
+## [1.0.0-beta.12](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.11...v1.0.0-beta.12) (2026-12-21)
+
+
+### Features
+
+* **install:** drop Herdr from the kit ([#143](https://github.com/ezypeeze/dev-flow-kit/issues/143)) ([261d027](https://github.com/ezypeeze/dev-flow-kit/commit/261d027b88d36a950666fa352e317ddcf6efa8fa))
+* **install:** optional ticket assignment per stage and on request ([#140](https://github.com/ezypeeze/dev-flow-kit/issues/140)) ([261d027](https://github.com/ezypeeze/dev-flow-kit/commit/261d027b88d36a950666fa352e317ddcf6efa8fa))
+* **wiki:** sync a wiki with the sources it cites ([#142](https://github.com/ezypeeze/dev-flow-kit/issues/142)) ([261d027](https://github.com/ezypeeze/dev-flow-kit/commit/261d027b88d36a950666fa352e317ddcf6efa8fa))
+
+
+### Fixes
+
+* **guard:** match glob repo keys as text and deny secret reads in every folder ([#141](https://github.com/ezypeeze/dev-flow-kit/issues/141)) ([261d027](https://github.com/ezypeeze/dev-flow-kit/commit/261d027b88d36a950666fa352e317ddcf6efa8fa))
+
+## [1.0.0-beta.11](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.10...v1.0.0-beta.11) (2026-12-21)
+
+
+### Features
+
+* **install:** glob keys in repos and per-repo environments ([#136](https://github.com/ezypeeze/dev-flow-kit/issues/136)) ([4d50f27](https://github.com/ezypeeze/dev-flow-kit/commit/4d50f27c3219bbddcb96a8668c45cd304ff81d20))
+* **install:** observe ids, write tools that ask, version inputs and heredoc-aware guard ([#135](https://github.com/ezypeeze/dev-flow-kit/issues/135)) ([4d50f27](https://github.com/ezypeeze/dev-flow-kit/commit/4d50f27c3219bbddcb96a8668c45cd304ff81d20))
+* **onboard:** find nested repos, the active git account and the team's ticket shape ([#134](https://github.com/ezypeeze/dev-flow-kit/issues/134)) ([4d50f27](https://github.com/ezypeeze/dev-flow-kit/commit/4d50f27c3219bbddcb96a8668c45cd304ff81d20))
+
+
+### Fixes
+
+* **install:** install the plugins it enables and pass the user's language to onboard ([#133](https://github.com/ezypeeze/dev-flow-kit/issues/133)) ([4d50f27](https://github.com/ezypeeze/dev-flow-kit/commit/4d50f27c3219bbddcb96a8668c45cd304ff81d20))
+
 ## [1.0.0-beta.10](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.9...v1.0.0-beta.10) (2026-12-21)
 
 

@@ -26,6 +26,11 @@ sec='\.env([^[:alnum:]_-]|$)|\.ssh/|\.aws/|dev-flow-kit/browser/'
 while IFS= read -r line; do if [ -n "${end:-}" ]; then [ "${line#"${line%%[![:space:]]*}"}" = "$end" ] && end=""; continue; fi
   [[ $line =~ (${gitc}commit|gh[[:space:]]+(pr|issue)[[:space:]]+(create|edit|comment)).*\<\<-?[[:space:]]*[\'\"]?([A-Za-z_][A-Za-z0-9_]*) ]] && end=${BASH_REMATCH[5]}; s=$line; [[ $s =~ (load|include|import) ]] || s=$(sed -E "$prog" <<<"$s"); s=${s//&&/$nl}; s=${s//||/$nl}; while IFS= read -r x; do chk "$x"; done <<<"${s//;/$nl}"
 done <<<"$cmd"
+# The commands as the shell runs them: a heredoc's body is text (a script's strings, a PR body), unless a shell reads it (G150).
+hd="<<-?[[:space:]]*['\"]?([A-Za-z_][A-Za-z0-9_]*)" shin="(^|[;&|(\`[:space:]])(ba|z)?sh([[:space:]]+-[A-Za-z]+)*[[:space:]]*<<"
+run="" end=""; while IFS= read -r line; do if [ -n "$end" ]; then [ "${line#"${line%%[![:space:]]*}"}" = "$end" ] && end=""; continue; fi
+  [[ $line =~ $hd ]] && e=${BASH_REMATCH[1]} && ! [[ $line =~ $shin ]] && end=$e; run+=$line$nl
+done <<<"$cmd"
 
 # The repo the command works in: git -C <path>, a leading cd <path>, or the session's folder.
 if [[ $cmd =~ git[[:space:]]+-C[[:space:]]+\"?([^\"[:space:]]+) ]]; then dir=${BASH_REMATCH[1]}
@@ -39,11 +44,15 @@ g() { git -C "$dir" "$@" 2>/dev/null; }
 repo() { g rev-parse --git-dir >/dev/null || no "no git repo at $dir, so the review-comment and identity checks cannot run; use git -C <absolute path>"; }
 base() { # The branch the work merges into: the repo's git.base in the org's repos, else the org's, else the remote's default,
   # else main. A branch cut from a release branch (git.release) merges back into it, so the nearest of those wins (G143).
-  local b="" p="" r o c n min="" best=""
+  local b="" p="" r o c n k x min="" best=""
   if [ -f "${DEVFLOW_ORG_CONFIG:-}" ]; then
     r=$(cd "$(g rev-parse --path-format=absolute --git-common-dir)/.." 2>/dev/null && pwd -P) o=$(cd "${DEVFLOW_ORG_CONFIG%/*}/.." && pwd -P)
-    r=${r#"$o"/}; b=$(R=$r yq '.repos[strenv(R)].git.base // .git.base // ""' "$DEVFLOW_ORG_CONFIG" 2>/dev/null)
-    p=$(R=$r yq '.repos[strenv(R)].git.release // .git.release // ""' "$DEVFLOW_ORG_CONFIG" 2>/dev/null)
+    r=${r#"$o"/}; k=$r # the repo's own key, else the first glob key that matches it (G151)
+    # shellcheck disable=SC2053 # the key is a glob on purpose
+    R=$r yq -e '.repos | has(strenv(R))' "$DEVFLOW_ORG_CONFIG" >/dev/null 2>&1 || while IFS= read -r x; do [[ $r == $x ]] && { k=$x; break; }; done < <(yq '.repos // {} | keys | .[]' "$DEVFLOW_ORG_CONFIG" 2>/dev/null)
+    # The key is matched exactly: .repos[strenv(R)] reads a * in it as a yq wildcard over the other keys.
+    r=$k; b=$(R=$r yq '(.repos // {} | to_entries | map(select(.key == strenv(R))) | .[0].value.git.base) // .git.base // ""' "$DEVFLOW_ORG_CONFIG" 2>/dev/null)
+    p=$(R=$r yq '(.repos // {} | to_entries | map(select(.key == strenv(R))) | .[0].value.git.release) // .git.release // ""' "$DEVFLOW_ORG_CONFIG" 2>/dev/null)
   fi
   if [ -n "$b" ] && g rev-parse -q --verify "origin/$b" >/dev/null; then b=origin/$b; else b=$(g rev-parse --abbrev-ref origin/HEAD) || b=origin/main; fi
   for c in "$b" $([ -n "$p" ] && g for-each-ref --sort=-committerdate --count=5 --format='%(refname:short)' "refs/remotes/origin/$p"); do
@@ -52,7 +61,7 @@ base() { # The branch the work merges into: the repo's git.base in the org's rep
   echo "${best:-$b}"
 }
 
-if [[ $cmd =~ git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$) ]]; then
+if [[ $run =~ git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$) ]]; then
   repo; [ -n "$(g config user.email)" ] ||
     no "this repo has no user.email; ask the user which identity to commit with, never let git invent one"
   g diff --cached | left && no "the staged change still has a review comment; resolve every one first (G19)"
@@ -63,17 +72,17 @@ if [[ $cmd =~ git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[
 fi
 
 # The deny rules say this too, but they miss a command such as `git -C <dir> push --force`.
-[[ $cmd =~ git[[:space:]].*--no-verify ]] && no "hooks are never skipped with --no-verify"
-if [[ $cmd =~ git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+push([[:space:]]|$) ]]; then
-  [[ $cmd =~ [[:space:]](--force|-f|--force-with-lease)([[:space:]=]|$) ]] && no "force-push is never allowed; push a new commit instead"
+[[ $run =~ git[[:space:]].*--no-verify ]] && no "hooks are never skipped with --no-verify"
+if [[ $run =~ git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+push([[:space:]]|$) ]]; then
+  [[ $run =~ [[:space:]](--force|-f|--force-with-lease)([[:space:]=]|$) ]] && no "force-push is never allowed; push a new commit instead"
   repo; g diff "$(base)...HEAD" | left && no "the branch still has a review comment against $(base); resolve them first (G19)"
 fi
 
-if [[ $cmd =~ gh[[:space:]]+pr[[:space:]]+merge([[:space:]]+([^-][^[:space:]]*))? ]]; then
-  pr=${BASH_REMATCH[2]}; [[ $cmd =~ (-R|--repo)[[:space:]=]+([^[:space:]]+) ]] && on=(-R "${BASH_REMATCH[2]}") || on=()
+if [[ $run =~ gh[[:space:]]+pr[[:space:]]+merge([[:space:]]+([^-][^[:space:]]*))? ]]; then
+  pr=${BASH_REMATCH[2]}; [[ $run =~ (-R|--repo)[[:space:]=]+([^[:space:]]+) ]] && on=(-R "${BASH_REMATCH[2]}") || on=()
   d=$(cd "$dir" 2>/dev/null && gh pr diff ${pr:+"$pr"} "${on[@]}" 2>/dev/null) || no "cannot read the PR's diff from $dir to check it for review comments; run the merge from the repo or with -R <owner/repo>"
   left <<<"$d" && no "the PR still has a review comment; resolve them before the merge (G19)"
-elif [[ $cmd =~ bkt[[:space:]].*pr[[:space:]]+merge ]]; then
+elif [[ $run =~ bkt[[:space:]].*pr[[:space:]]+merge ]]; then
   repo; g diff "$(base)...HEAD" | left && no "the branch still has a review comment; resolve them before the merge (G19)"
 fi
 exit 0

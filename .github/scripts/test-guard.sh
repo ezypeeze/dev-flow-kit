@@ -39,13 +39,17 @@ git switch -qc feat && echo "// $mark split" > d.js && git add d.js && git commi
 run 2 "git push -u origin feat"; run 2 "bkt pr merge 7"
 # The repo named through a variable or a relative cd is checked too; a folder with no repo, or a PR diff gh cannot read, is refused.
 export WT=$t; run 2 "cd \$WT/repo && git push -u origin feat" /; run 2 "cd \${WT}/anon && git commit -m x" /; run 2 "cd repo && git push" "$t"
-run 2 "git push" "$t"; run 2 "gh pr merge 7"
+run 2 "git push" "$t"; run 2 "gh pr merge 7"; run 2 $'bash <<EOF\ngh pr merge 7\nEOF'
+# A heredoc that is only text (a script's strings) runs nothing (G150).
+run 0 $'python3 - <<\'EOF\'\nprint("gh pr merge 7 and git push --force")\nEOF' "$t"
 git rm -q d.js && git commit -qm resolved && run 0 "git push -u origin feat"
 
 # The base per repo, and a branch cut from a release branch, are checked against what they merge into, not the org's base (G143).
 git switch -qc develop main && echo "// $mark d" > e.js && git add e.js && git commit -qm e && git push -q origin develop
 git switch -qc f2 && echo f > f.txt && git add f.txt && git commit -qm f && run 2 "git push"
 mkdir -p "$t/.claude" && export DEVFLOW_ORG_CONFIG=$t/.claude/org.yaml && printf 'git: { base: main }\nrepos: { repo: { git: { base: develop } } }\n' > "$DEVFLOW_ORG_CONFIG" && run 0 "git push"
+printf 'git: { base: main }\nrepos: { "x*": { git: { base: main } }, "r*": { git: { base: develop } }, rx: { git: { base: main } } }\n' > "$DEVFLOW_ORG_CONFIG" && run 0 "git push" # a glob key, read as a key and not as a yq wildcard over rx (G151)
+printf 'git: { base: main }\nrepos: { "x*": { git: { base: develop } } }\n' > "$DEVFLOW_ORG_CONFIG" && run 2 "git push"
 git switch -qc release/1 main && echo "// $mark r" > g.js && git add g.js && git commit -qm g && git push -q origin release/1
 git switch -qc f3 && echo h > h.txt && git add h.txt && git commit -qm h && run 2 "git push"
 yq -i '.git.release = "release/*"' "$DEVFLOW_ORG_CONFIG" && run 0 "git push"; unset DEVFLOW_ORG_CONFIG

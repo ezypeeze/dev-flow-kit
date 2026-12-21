@@ -8,6 +8,7 @@ key: T-12
 title: Short title
 status: Build            # a stage's status from org.yaml
 parent: T-3              # optional
+assignee: <person>       # optional, written by assign
 ---
 
 ## Description
@@ -30,4 +31,5 @@ What and why.
 | `move` | Set `status` in the frontmatter. |
 | `comment` | Append a dated line to "Log". |
 | `tick` | Change `- [ ]` to `- [x]` on the criterion and append the proof and date. |
+| `assign` | Set `assignee` in the frontmatter (`me`: `git config user.name` in the org folder); remove the line to unassign. In client mode, and in an org with a remote tracker, the file is a cache and never holds it. |
 | `create` | Next key: the highest `T-<n>` in the folder plus one (client mode: the client's key). Write the file from the template above. |
