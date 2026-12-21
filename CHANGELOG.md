@@ -2,6 +2,13 @@
 
 Newest first. From 0.1.0 on, release-please writes each release from the conventional commits; an entry marked `install` (or `[install]` below) needs `install.sh` to run again (G66, G92).
 
+## [1.0.0-beta.15](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.14...v1.0.0-beta.15) (2026-12-21)
+
+
+### Features
+
+* **git-host:** work no ticket covers gets a worktree and a PR ([#156](https://github.com/ezypeeze/dev-flow-kit/issues/156)) ([f0f5347](https://github.com/ezypeeze/dev-flow-kit/commit/f0f5347f9249142a8b782485833378dcad88eb1b))
+
 ## [1.0.0-beta.14](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.13...v1.0.0-beta.14) (2026-12-21)
 
 
