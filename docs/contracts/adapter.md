@@ -62,3 +62,4 @@ actions:                         # one key per gate; its patterns become ask rul
 - **The guard** checks review comments (`DF:`) before `git push`, `gh pr merge` and Bitbucket merges. A merge through another host relies on its ask rule and the review stage.
 - **Org-specific deploy targets** need no adapter: workflows (`deploy.on: workflow`, with `inputs`), GitOps deploy repos (`deploy.on: pr`, with `repo` and `path`) and hand-run steps (`manual`) are data in `org.yaml`.
 - **Secret stores:** their read commands go in `extra_deny` and their CLIs in `requires.cli`.
+- **MCP tokens that expire or must not sit in a shell profile:** the kit's launcher reads them from the system's secret store when the server starts (`mcp-secret`, G145); a login script that refreshes a token writes the same item. A recipe names the item, never the value.
