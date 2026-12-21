@@ -1,8 +1,8 @@
 # Jira adapter
 
-Through the official Atlassian (Rovo) MCP server, named in the org's `.mcp.json` (default `atlassian`, or `tracker.server`). The site and cloud ID are in the org's `CLAUDE.local.md`; if missing, `getAccessibleAtlassianResources` lists them. If the server is not connected, tell the user to run `/mcp` and authenticate it.
+Through the official Atlassian (Rovo) MCP server: in the org's `.mcp.json` (default `atlassian`) or a claude.ai connector, as `tracker.server` names it (`claude_ai_<name>`, G142). The site and cloud ID are in the org's `CLAUDE.local.md`; if missing, `getAccessibleAtlassianResources` lists them. If the server is not connected, tell the user to run `/mcp` and authenticate it.
 
-The server gives some operations a tool of their own and runs the rest through `executeRead`, `executeWrite` or `executeDestructive` with `{name, cloudId, inputs}`; `discover` with a plain query ("list the transitions of an issue") names the operation and its executor. The names below were checked against the live server on 2026-12-17; when one is missing, use `discover` before guessing.
+The server gives some operations a tool of their own and runs the rest through `executeRead`, `executeWrite` or `executeDestructive` with `{name, cloudId, inputs}`; `discover` with a plain query ("list the transitions of an issue") names the operation and its executor. The names below were checked against the live server on 2026-12-21; when one is missing, use `discover` before guessing.
 
 | Operation | Recipe |
 |---|---|

@@ -93,7 +93,7 @@ Numbers are addresses other files hardcode, so they are stable.
 
 ## The index
 
-Fixed section order. Leave out any section the repo gives no evidence for; never invent content to fill one. End it with the line `<!-- dev-flow docs: <version> -->`, the `version` in `.claude-plugin/plugin.json` two folders above this skill's folder: session start compares it with the kit's changelog and says when a release changed the docs layout (B16).
+Fixed section order. Leave out any section the repo gives no evidence for; never invent content to fill one. End it with the line `<!-- docs-layout: <version> -->`, the `version` in `.claude-plugin/plugin.json` two folders above this skill's folder: session start compares it with the kit's changelog and says when a release changed the docs layout (B16). With the org's `docs.marker: local`, that line goes in the repo's `CLAUDE.local.md` instead (its path in `.git/info/exclude` first), so the tracked docs never name the kit (G144). Replace an old `<!-- dev-flow docs: <version> -->` line where you find it.
 
 ```markdown
 # AGENTS.md: <repo-name>
