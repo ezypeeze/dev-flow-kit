@@ -142,11 +142,17 @@ stages() { # org, org.yaml: stages that name this kit's old name (G103) change a
   n=$(yq '[.stages[] | select(.status == null) | .id] | join(" ")' "$y"); [ -z "$n" ] || [[ $(yq '.tracker.adapter // "local"' "$y") =~ ^(local|auto)$ ]] ||
     say "$1: the stages $n have no tracker status, so moving a ticket cannot reach its tracker: once its server is connected, run install.sh and pick reconfigure"
 }
-no_server() { # org folder: the MCP servers its tracker, health and knowledge sources need that its files do not set up (G110)
-  local y=$1/.claude/org.yaml k a s
-  yq '([.tracker | {"k": "tracker"} * .] + [.observe // [] | .[] | {"k": "observe"} * .] + [.knowledge // [] | .[] | {"k": "wiki"} * .])[] | select(.adapter != "auto") | .k + " " + .adapter + " " + (.server // "")' "$y" |
+no_server() { # org folder: the MCP servers its tracker, health and knowledge sources and requires.connector need that nothing sets up (G110, G142)
+  local y=$1/.claude/org.yaml k a s on=""
+  { yq '([.tracker | {"k": "tracker"} * .] + [.observe // [] | .[] | {"k": "observe"} * .] + [.knowledge // [] | .[] | {"k": "wiki"} * .])[] | select(.adapter != "auto") | .k + " " + .adapter + " " + (.server // "")' "$y"
+    yq '.requires.connector // [] | .[] | "connector - " + .' "$y"; } |
     while read -r k a s; do [ -n "$s" ] || s=$(yq '.requires.mcp // ""' "$(adapter "$1" "$k" "$a")")
-      [ -z "$s" ] || jq -e --arg s "$s" '.mcpServers[$s]' "$1/.mcp.json" >/dev/null 2>&1 || [ -n "$(yq ".local_mcp // [] | .[] | select(.name == \"$s\")" "$y")" ] || echo "$s"; done | sort -u | paste -sd ' ' -
+      [ -z "$s" ] || jq -e --arg s "$s" '.mcpServers[$s]' "$1/.mcp.json" >/dev/null 2>&1 || [ -n "$(yq ".local_mcp // [] | .[] | select(.name == \"$s\")" "$y")" ] && continue
+      if [[ $s =~ ^(claude_ai|plugin)_ ]]; then # a claude.ai connector or a plugin's server: named as its tools are, from claude mcp list
+        [ -n "$on" ] || on=$(cd "$1" && claude mcp list 2>/dev/null | sed -nE 's/^([^:]*(:[^: ]+:[^: ]+)?): .* - .*/\1/p' | sed 's/[^A-Za-z0-9_-]/_/g') || on=-
+        [ "$on" = - ] && { say "cannot list Claude Code's MCP servers to find $s"; continue; }
+        grep -qxF "$s" <<<"$on" || echo "$s"
+      else echo "$s"; fi; done | sort -u | paste -sd ' ' -
 }
 first_commit() { # org, folder: its own repo starts with a commit (G79), only with an identity the user set and nothing secret
   local why="" g=(git -C "$2"); [ -e "$2/.git" ] && ! "${g[@]}" rev-parse -q --verify HEAD >/dev/null || return 0
@@ -160,7 +166,7 @@ first_commit() { # org, folder: its own repo starts with a commit (G79), only wi
   [ -z "$why" ] || { "${g[@]}" rm -rqf --cached . >/dev/null; say "$1: no first commit: $why"; }
 }
 orgs() {
-  local o q f k
+  local o q c f k
   answer '["wiki"]' "Wiki folder, DEVFLOW_WIKI (empty for none):" ""
   answer '["notes"]' "Notes folder, DEVFLOW_NOTES (empty for none):" ""
   if [ "$MODE" = --apply ]; then
@@ -195,7 +201,8 @@ orgs() {
         continue
       fi
     fi
-    stages "$o" "$f/.claude/org.yaml"; q=$(no_server "$f")
+    stages "$o" "$f/.claude/org.yaml"; c="" q=""; for k in $(no_server "$f"); do if [[ $k =~ ^(claude_ai|plugin)_ ]]; then c+="${c:+ }$k"; else q+="${q:+ }$k"; fi; done
+    [ -z "$c" ] || say "$o: Claude Code has no $c. Add a claude.ai connector in claude.ai's settings, or install the plugin that has the server; then run again"
     [ -z "$q" ] || { say "$o: no MCP server in .mcp.json or local_mcp for: $q. Its stages cannot reach them"
       [ "$MODE" = --check ] || [ "$(prompt "Open onboard to set them up? (y/n)" y)" != y ] || onboard "$o" "$f" "org --reconfigure"; }
     q=$(jq -r '[.mcpServers // {} | .. | strings | scan("\\$\\{(\\w+)\\}")[0] | select(startswith("CLAUDE_") | not)] | unique[]' "$f/.mcp.json" 2>/dev/null | while IFS= read -r r; do [ -n "${!r:-}" ] || echo "$r"; done | paste -sd ' ' - || true) # names only, never a value (G111)

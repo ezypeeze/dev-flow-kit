@@ -17,7 +17,7 @@
       "items": {
         "type": "object", "required": ["adapter"],
         "patternProperties": { "^x-": true }, "additionalProperties": false,
-        "properties": { "adapter": { "$ref": "#/$defs/id" }, "server": { "$ref": "#/$defs/id" } }
+        "properties": { "adapter": { "$ref": "#/$defs/id" }, "server": { "$ref": "#/$defs/server" } }
       }
     },
     "language": {
@@ -55,7 +55,10 @@
     "requires": {
       "type": "object", "additionalProperties": false,
       "description": "What the org's own work needs on the machine beyond its adapters; install.sh checks it (G98).",
-      "properties": { "cli": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" } } }
+      "properties": {
+        "cli": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" } },
+        "connector": { "type": "array", "items": { "$ref": "#/$defs/server", "pattern": "^(claude_ai|plugin)_" }, "description": "The claude.ai connectors and plugin servers the org's work needs beyond its adapters, named as in their tools (G142)." }
+      }
     },
     "git": {
       "type": "object", "required": ["adapter", "base", "branch", "merge"],
@@ -72,7 +75,7 @@
       "patternProperties": { "^x-": true }, "additionalProperties": false,
       "properties": {
         "adapter": { "$ref": "#/$defs/id" },
-        "server": { "$ref": "#/$defs/id", "description": "The MCP server name in .mcp.json, when not the adapter's default." },
+        "server": { "$ref": "#/$defs/server" },
         "boards": { "type": "array", "items": { "type": "string" } },
         "criteria": { "type": "string", "description": "Where a ticket keeps its acceptance criteria when not the template's heading: a heading, a checklist name or a field id (G98)." },
         "ideas": { "type": "string", "description": "Where findings and friction ideas outside the ticket go (G17, B18); unset or client: <org folder>/.claude/ideas.md." }
@@ -83,7 +86,7 @@
       "items": {
         "type": "object", "required": ["adapter"],
         "patternProperties": { "^x-": true }, "additionalProperties": false,
-        "properties": { "adapter": { "$ref": "#/$defs/id" }, "server": { "$ref": "#/$defs/id" } }
+        "properties": { "adapter": { "$ref": "#/$defs/id" }, "server": { "$ref": "#/$defs/server" } }
       }
     },
     "environments": {
@@ -147,6 +150,7 @@
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "server": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$", "description": "An MCP server as its tools are named, mcp__<server>__<tool>: a name in .mcp.json (atlassian), a claude.ai connector (claude_ai_<name>, its name with each other character as _) or a plugin's server (plugin_<plugin>_<server>), when not the adapter's default (G142)." },
     "gate": { "enum": ["go", "ask"] },
     "inputs": { "type": "object", "additionalProperties": { "type": "string" }, "description": "A workflow's inputs, name to value." },
     "lang": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$", "description": "A BCP 47 language tag." }
