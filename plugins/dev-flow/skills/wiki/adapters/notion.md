@@ -6,3 +6,5 @@ Read-only. Through Notion's official hosted MCP server, named in the org's `.mcp
 |---|---|
 | `search` | `notion-search` with the terms. Return title, last edit and link. |
 | `read` | `notion-fetch` with the link or the id (the 32 hex characters at the end of a page link). Return the title, the last edit, the content and the link. |
+
+No `changed` or `diff`: a sync reads each page and compares its last edit with the note's check date (`sync.md`).

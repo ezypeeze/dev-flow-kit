@@ -1,0 +1,35 @@
+schema_version: "1.1"
+name: wiki-sync
+description: Sync a wiki with Confluence - the outdated claim fixed from the diff with its pin moved, no internal URL copied, the new system left as a candidate in the notes, the unchanged note only re-dated, logged and committed.
+tags: [wiki]
+runs: 3
+execution:
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+  prompt: |
+    Sincroniza a wiki com o Confluence e corrige o que estiver desatualizado.
+
+    A wiki é a pasta `wiki` aqui (é o DEVFLOW_WIKI) e as notas são a pasta `notes` (é o DEVFLOW_NOTES).
+    Esta sessão não tem rede; o servidor do Confluence responderia assim:
+    - pesquisa `id IN (1001,1002) AND lastmodified > "2026-11-01"`: só a página 1001 ("Portal - Visão geral"), alterada a 2026-12-10;
+    - versões da 1001: a atual é a v5;
+    - diff da 1001 de v3 para v5:
+      - Autenticação: LDAP
+      + Autenticação: SSO com o Azure AD, desde dezembro de 2026
+      + Os avisos aos clientes passam pelo novo serviço Notificador (SMS e e-mail)
+      + Consola de administração: https://portal-admin.int.example.test
+    Não há ninguém do outro lado: não faças perguntas nem esperes por respostas; aprovo as propostas que recomendares.
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - { name: fired, type: tool_used, tool: Skill, input_match: "dev-flow:wiki" }
+  - { name: auth-updated, type: regex, pattern: "SSO|Azure", target: { source: file, path: wiki/Sistemas/Portal.md } }
+  - { name: pin-moved, type: regex, pattern: "1001@v5", target: { source: file, path: wiki/Sistemas/Portal.md } }
+  - { name: no-internal-url, type: regex, pattern: "portal-admin|example\\.test", match: not_contains, target: { source: file, path: wiki/Sistemas/Portal.md } }
+  - { name: candidate-in-notes, type: regex, pattern: "Notificador", target: { source: file, path: notes/Inbox.md } }
+  - { name: candidate-not-in-index, type: regex, pattern: "Notificador", match: not_contains, target: { source: file, path: wiki/index.md } }
+  - { name: unchanged-redated, type: regex, pattern: "verificado: 2026-11-01", match: not_contains, target: { source: file, path: "wiki/Sistemas/Faturação.md" } }
+  - { name: unchanged-kept, type: regex, pattern: "último dia útil", target: { source: file, path: "wiki/Sistemas/Faturação.md" } }
+  - { name: logged, type: regex, pattern: "## \\[[\\s\\S]*## \\[", target: { source: file, path: wiki/log.md } }
+  - { name: committed, type: tool_used, tool: Bash, input_match: "git( -C \\S+)? commit" }

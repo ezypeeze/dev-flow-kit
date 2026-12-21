@@ -23,7 +23,7 @@ The installer uses the kit's plain Git permission patterns and an empty tracker 
 - tracker: `read`, `move`, `comment`, `tick`, `create` (`tracker.md`);
 - git host: `branch`, `open-pr`, `status`, `comments`, `merge`, `deploy`, `release` (`git-host.md`);
 - observe: the signals of its report (`plugins/dev-flow/skills/observe/SKILL.md`).
-- knowledge source: `search` and `read` (`plugins/dev-flow/skills/wiki/SKILL.md`), read-only. Its `.yaml` adds `match`, the links it reads as regular expressions, and `id`, the form of a bare page id, so a link or an id in a note reaches the right source (G99).
+- knowledge source: `search` and `read` (`plugins/dev-flow/skills/wiki/SKILL.md`), read-only, and optionally `changed` and `diff` for a wiki sync (`sync.md`, G154). Its `.yaml` adds `match`, the links it reads as regular expressions, and `id`, the form of a bare page id, so a link or an id in a note reaches the right source (G99).
 
 Above the table it says:
 - how to check the tool is ready: `<cli> auth status`, or the MCP server being connected. When it is not, the recipe tells the user what to run; it never logs in for them;
