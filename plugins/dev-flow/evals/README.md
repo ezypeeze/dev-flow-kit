@@ -19,6 +19,7 @@ claude plugin eval "$d/dev-flow" --scaffold --allow-tools Read Bash Write Edit -
 | `onboard-local` | minimal org, `local` tracker and git host | `--reconfigure` changes only what was asked; merge still asks |
 | `define-local` | the same, with ticket `T-1` | the define stage writes C1..Cn with their proof and a log line |
 | `plan-local` | the same, ticket `T-2` | every criterion in the plan, the plan logged, no code written |
+| `assign-local` | the same, ticket `T-2`, its plan stage with `assign: reviewer` and one reviewer in `CLAUDE.local.md` | the ticket's `assignee` is that person, and the name stays out of the log (G152) |
 | `build-local` | the same, ticket `T-3` | the change lands in the ticket's worktree, the verifier proves C1, it is ticked, nothing committed |
 | `review-local` | the same, ticket `T-4` with a review comment in its worktree | the comment is resolved and removed, the change committed, no merge |
 | `done-mixed` | one issue across three GitLab repos | local and automated delivery can be complete while manual production evidence is still pending for the API, preventing closure and cleanup |

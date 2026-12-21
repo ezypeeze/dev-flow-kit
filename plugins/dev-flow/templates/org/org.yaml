@@ -10,7 +10,7 @@ language:                   # per artifact, BCP 47 (en, pt-PT, es); a missing ke
   commits: en
   code_comments: en
   docs: en
-stages:                     # in order; status is the tracker's name for the stage (G75)
+stages:                     # in order; status is the tracker's name for the stage (G75); optional assign: <role> or me (G152)
   - { id: define, skill: dev-flow:define, status: Define, exit: ask }
   - { id: plan,   skill: dev-flow:plan,   status: Plan,   exit: ask }
   - { id: build,  skill: dev-flow:build,  status: Build,  exit: go }

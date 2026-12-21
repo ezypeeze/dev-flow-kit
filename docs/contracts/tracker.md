@@ -9,6 +9,7 @@ Use `dev-flow:tracker` with a pinned recipe or `tracker.adapter: auto` ([adapter
 | `comment` | ticket key, text | where it was written | The "where we are" comment of each stage (G17). |
 | `tick` | ticket key, criterion id, proof | the criterion's new state | Proof is a command, output or link that could have failed (G33). |
 | `create` | title, description, list or type, optional parent | the new key | Findings outside the ticket go to the org's ideas list (G17). |
+| `assign` | ticket key, a person, `me`, or none | the new assignee, read back | At a stage's start when it has `assign`, or when the user asks, in any stage. People live under `## People` in the org's `CLAUDE.local.md`, never in `org.yaml` (G152). |
 
 ## Client mode
 
@@ -16,7 +17,7 @@ When `client: true` in `org.yaml` (G42), the tracker belongs to the client:
 
 - `read` works as above.
 - `comment` and `tick` write to `<org folder>/.tickets/<KEY>.md` (never versioned), never to the client's tracker.
-- `move` and `create`, and a comment the user explicitly asks for, write to the client's tracker only with the user's OK; the `tracker_write` gate is `ask`.
+- `move`, `create` and `assign`, and a comment the user explicitly asks for, write to the client's tracker only with the user's OK; the `tracker_write` gate is `ask`.
 
 ## Gates
 

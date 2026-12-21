@@ -11,5 +11,6 @@ The server gives some operations a tool of their own and runs the rest through `
 | `comment` | `addOrEditJiraIssueComment` (an older server: `addCommentToJiraIssue`; client mode: local file instead). |
 | `tick` | Jira has no checkbox for criteria: write "C<n> ✓ <proof>" in a comment (client mode: tick it in the local file). |
 | `create` | `createJiraIssue` with project, issue type, summary, description; link a parent with the parent field. Search first with `searchJiraIssuesUsingJql` to avoid duplicates. |
+| `assign` | `editJiraIssue` with `assignee`: `{"id": "<accountId>"}` when `## People` gives an id, else `{"name": "<display name or email>"}`, which the server resolves among the issue's assignable users and answers with candidates when it is ambiguous. `me`: the id from `atlassianUserInfo`. Unassign: `fields` `[{"name": "Assignee", "value": null}]`. Read back with `getJiraIssue` (field `assignee`). |
 
 A file the user asks to attach: `executeWrite` `uploadAttachmentToJiraIssue` with the issue and the local `filePath` returns an `uploadCommand`; run it in the shell, then call the operation once more with the `fileId` it printed. Either attach it or embed it inline in a body, never both: inlining attaches it too. No operation the agent may run deletes an attachment: ask the user to delete a stale one.
