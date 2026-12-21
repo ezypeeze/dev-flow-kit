@@ -97,8 +97,13 @@ candidates() { # Onboarded org folders not yet added, then folders with two or m
     -o -type d -name .git -print 2>/dev/null | sed 's|/[^/]*/\.git$||' | awk '{ print; sub(/\/[^\/]*$/, ""); print }' |
     sort | uniq -c | awk '$1 >= 2 { sub(/^ *[0-9]+ /, ""); print }'; } | awk '!s[$0]++' | grep "^$HOME/." | grep -vxF -e "$(jq -r '.orgs[].folder' "$STATE")" || true
 }
+lang() { # The system's language as a BCP 47 tag, so a session opened on a bare command answers in it (G148)
+  local l; l=$(defaults read -g AppleLanguages 2>/dev/null | sed -n '2s/[^A-Za-z-]//gp') || true
+  [ -n "$l" ] || { l=${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}; l=${l%%.*}; l=${l//_/-}; }
+  case $l in "" | C | POSIX) ;; *) echo "$l" ;; esac
+}
 onboard() { # Opens Claude Code in the org folder on the onboard skill; the user leaves with /exit (G78).
-  local p="/dev-flow:onboard $3"
+  local l p; l=$(lang); p="/dev-flow:onboard $3${l:+ lang=$l}"
   command -v claude >/dev/null && [ -t 0 ] || { say "$1: open Claude Code in $2 and run $p"; return 0; }
   echo "Opening Claude Code on $p in $2. Leave with /exit to come back here." >&2
   (cd "$2" && claude "$p") || true
@@ -414,6 +419,16 @@ while IFS= read -r i <&3; do
   CHANGES=$((CHANGES + 1)); say "apply: $(desc "$i")"
   [ "$MODE" = --check ] || apply "$i"
 done 3< "$DES"
+installed() { # plugin key, project folder or "": Claude Code lists it installed in that scope (G148)
+  jq -e --arg k "$1" --arg d "$2" '.plugins[$k] // [] | any(if $d == "" then .scope == "user" else .projectPath == $d end)' "${CLAUDE_CODE_PLUGIN_CACHE_DIR:-$CONF/plugins}/installed_plugins.json" >/dev/null 2>&1
+}
+# Settings that enable a plugin do not install it: a run from a clone, or a plugin removed by hand, needs the install (G148).
+[ "$MODE" = --uninstall ] || ! command -v claude >/dev/null || for o in "" $(jq -r '.orgs | keys[]' "$STATE"); do
+  f=""; p=dev-flow; [ -z "$o" ] || { f=$(st ".orgs[\"$o\"].folder"); p=dev-flow-client; [ "$(yq '.client // false' "$f/.claude/org.yaml" 2>/dev/null)" = true ] || continue; }
+  installed "$p@$NAME" "$f" && continue
+  CHANGES=$((CHANGES + 1)); say "apply: install the $p plugin${o:+ in $o}"; [ "$MODE" = --check ] && continue
+  (cd "${f:-.}" && claude plugin install -s "$([ -z "$o" ] && echo user || echo project)" "$p@$NAME") </dev/null >&2 || say "run${o:+ in $f}: claude plugin install -s $([ -z "$o" ] && echo user || echo project) $p@$NAME"
+done
 if [ -n "$(clone "$OLD")" ]; then # the marketplace under the kit's old name, with the plugins it installed (G134)
   CHANGES=$((CHANGES + 1)); say "remove: the $OLD marketplace"
   if [ "$MODE" != --check ]; then

@@ -9,6 +9,8 @@ export HOME=$t/sandbox XDG_CONFIG_HOME=$t/sandbox/.config CLAUDE_CONFIG_DIR=$t/s
 s=$CLAUDE_CONFIG_DIR/settings.json
 mkdir -p "$CLAUDE_CONFIG_DIR" && echo '{"theme":"dark"}' > "$s" && echo '# mine' > "$CLAUDE_CONFIG_DIR/CLAUDE.md"
 fail() { echo "install test: $*"; exit 1; }
+# A stand-in claude that records plugin installs where Claude Code does, and lists no MCP server.
+mkdir -p "$t/bin" && printf '#!/usr/bin/env bash\n[ "$1 $2" = "plugin install" ] || exit 0\nf=$CLAUDE_CONFIG_DIR/plugins/installed_plugins.json; mkdir -p "${f%%/*}"; [ -s "$f" ] || echo "{}" > "$f"\njq --arg k "$5" --arg s "$4" --arg d "$PWD" ".plugins[\\$k] += [{scope: \\$s, projectPath: \\$d}]" "$f" > "$f.t" && mv "$f.t" "$f"\n' > "$t/bin/claude" && chmod +x "$t/bin/claude" && export PATH=$t/bin:$PATH
 i() { "$t/kit/install.sh" "$@" < /dev/null > "$t/out.log" 2>&1; }
 
 mkdir -p "$XDG_CONFIG_HOME/agents-dev-flow-kit" && echo '# old' > "$XDG_CONFIG_HOME/agents-dev-flow-kit/local.md" # the old name (G134)
@@ -17,6 +19,7 @@ i || { cat "$t/out.log"; fail "the first run failed"; }
 [ "$(cat "$CLAUDE_CONFIG_DIR/CLAUDE.md")" = "# mine" ] || fail "the user's own global instructions were changed (G105)"
 jq -e '.enabledPlugins["dev-flow@dev-flow-kit"] and .theme == "dark" and (.permissions.deny | length > 0)' "$s" > /dev/null ||
   fail "the user settings were not merged"
+jq -e '.plugins["dev-flow@dev-flow-kit"][0].scope == "user"' "$CLAUDE_CONFIG_DIR/plugins/installed_plugins.json" > /dev/null || fail "the enabled plugin was not installed (G148)"
 { i && grep -q "Nothing to change" "$t/out.log"; } || { cat "$t/out.log"; fail "a second run changed something"; }
 i --check || { cat "$t/out.log"; fail "--check is not clean after a run"; }
 jq 'del(.permissions.deny[0])' "$s" > "$t/s.json" && cp "$t/s.json" "$s"

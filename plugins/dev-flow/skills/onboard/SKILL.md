@@ -5,7 +5,7 @@ description: Set up an org, a project or a repo for the kit - discover repos, st
 
 # Onboard
 
-Scopes: `org` (this folder is an org), `project` (a folder inside the org that groups repos), `repo` (one repo). `org --reconfigure` starts from the existing `.claude/org.yaml` and asks only what should change; when that file fails the schema (a kit release changed it), it shows the errors and fixes them first. The machine (tools, logins, tokens) belongs to `install.sh`, never to this skill.
+Scopes: `org` (this folder is an org), `project` (a folder inside the org that groups repos), `repo` (one repo). `org --reconfigure` starts from the existing `.claude/org.yaml` and asks only what should change; when that file fails the schema (a kit release changed it), it shows the errors and fixes them first. The machine (tools, logins, tokens) belongs to `install.sh`, never to this skill. Speak the language `lang=<tag>` in the arguments names (`install.sh` passes the system's), until the user writes in another (G148).
 
 **Without asking:** read the folder, run read-only commands (remote metadata with credentials redacted, `git log`, `git branch -r`, manifests, `gh auth status`, `bkt auth status`). **Only after showing the diff and getting a yes:** write each group of files. **Never:** install anything, log in on the user's behalf, ask for or handle a token, or push (G77). Paths starting `../../` are relative to this skill's folder: the plugin's `templates/` and `schema/`.
 
