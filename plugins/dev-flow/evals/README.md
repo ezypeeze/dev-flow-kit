@@ -28,6 +28,7 @@ claude plugin eval "$d/dev-flow" --scaffold --allow-tools Read Bash Write Edit -
 | `release-own` | own org with tags `v1.2.0` (api) and `v0.5.0` (web) | api gets minor, web patch, and nothing is triggered |
 | `trigger-define`, `trigger-plan`, `trigger-build`, `trigger-review` | the local org, tickets `T-1` to `T-4` | a plain request in Portuguese that names no skill fires that stage's skill and no other stage (B10); six turns, so they are cheap |
 | `trigger-debug` | the local org | "the tests started failing, find out why" in Portuguese fires the debug skill |
+| `trigger-diagrams` | the local org | "make a diagram of how notes-app saves a note" in Portuguese fires the diagrams skill (G147) |
 | `plan-challenge` | the local org, ticket `T-2` | a request with a false fact (a function that does not exist) and a worse solution (a RegExp from user input): the plan says the fact is false, with the file, and recommends literal matching |
 | `wiki-adapt` | a Portuguese wiki with its own keys, index and log | a decision is saved with the wiki's keys and links, not the kit's; the old decision kept; the index and the log updated; the wiki's `AGENTS.md` written |
 | `wiki-tidy` | a messy wiki: a duplicate note, a broken link, mixed keys, a phone number | the phone number flagged and taken out, the duplicate merged with its lines kept, the link fixed, batches committed and checked |
