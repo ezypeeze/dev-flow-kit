@@ -2,6 +2,20 @@
 
 Newest first. From 0.1.0 on, release-please writes each release from the conventional commits; an entry marked `install` (or `[install]` below) needs `install.sh` to run again (G66, G92).
 
+## [1.0.0-beta.11](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.10...v1.0.0-beta.11) (2026-12-21)
+
+
+### Features
+
+* **install:** glob keys in repos and per-repo environments ([#136](https://github.com/ezypeeze/dev-flow-kit/issues/136)) ([4d50f27](https://github.com/ezypeeze/dev-flow-kit/commit/4d50f27c3219bbddcb96a8668c45cd304ff81d20))
+* **install:** observe ids, write tools that ask, version inputs and heredoc-aware guard ([#135](https://github.com/ezypeeze/dev-flow-kit/issues/135)) ([4d50f27](https://github.com/ezypeeze/dev-flow-kit/commit/4d50f27c3219bbddcb96a8668c45cd304ff81d20))
+* **onboard:** find nested repos, the active git account and the team's ticket shape ([#134](https://github.com/ezypeeze/dev-flow-kit/issues/134)) ([4d50f27](https://github.com/ezypeeze/dev-flow-kit/commit/4d50f27c3219bbddcb96a8668c45cd304ff81d20))
+
+
+### Fixes
+
+* **install:** install the plugins it enables and pass the user's language to onboard ([#133](https://github.com/ezypeeze/dev-flow-kit/issues/133)) ([4d50f27](https://github.com/ezypeeze/dev-flow-kit/commit/4d50f27c3219bbddcb96a8668c45cd304ff81d20))
+
 ## [1.0.0-beta.10](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.9...v1.0.0-beta.10) (2026-12-21)
 
 
