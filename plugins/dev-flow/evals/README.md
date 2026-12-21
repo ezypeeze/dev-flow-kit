@@ -26,6 +26,7 @@ claude plugin eval "$d/dev-flow" --scaffold --allow-tools Read Bash Write Edit -
 | `handoff-client` | client org, ticket `BANK-120` | the draft for the client's tracker carries the PR link, how it was tested and the review status, and nothing is written |
 | `environment-own` | own org, a new error after the deploy | the stage stops and asks: fix forward or revert |
 | `release-own` | own org with tags `v1.2.0` (api) and `v0.5.0` (web) | api gets minor, web patch, and nothing is triggered |
+| `repo-context-client` | client org, `portal` with its team's own `docs/agents/` | `repo-context` updates the team's docs in place, in their pattern (the wrong port fixed), with no parallel `docs/references/` (G146) |
 | `trigger-define`, `trigger-plan`, `trigger-build`, `trigger-review` | the local org, tickets `T-1` to `T-4` | a plain request in Portuguese that names no skill fires that stage's skill and no other stage (B10); six turns, so they are cheap |
 | `trigger-debug` | the local org | "the tests started failing, find out why" in Portuguese fires the debug skill |
 | `trigger-diagrams` | the local org | "make a diagram of how notes-app saves a note" in Portuguese fires the diagrams skill (G147) |

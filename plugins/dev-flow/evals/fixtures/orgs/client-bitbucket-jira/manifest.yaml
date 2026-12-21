@@ -10,5 +10,9 @@ repos:
   - name: portal
     remote: git@bitbucket.org:client-bank/portal.git
     files:
-      package.json: '{"name":"portal","dependencies":{"react":"19.0.0"}}'
+      package.json: '{"name":"portal","scripts":{"start":"vite --port 5173","test":"vitest run","lint":"eslint ."},"dependencies":{"react":"19.0.0"}}'
+      # The team's own agent docs (G146): repo-context updates these in place, even in client mode.
+      AGENTS.md: "# Portal\n\nAgents: read docs/agents/00-index.md first.\n"
+      docs/agents/00-index.md: "verified-at: 2026-11-02\n\n# Portal agent docs\n\n| File | Read when |\n|---|---|\n| [01-setup.md](01-setup.md) | Installing and running the portal |\n"
+      docs/agents/01-setup.md: "verified-at: 2026-11-02\n\n# Setup\n\nInstall with npm install, then npm start; it serves on port 3000.\n"
     commits: ["BANK-110 New dashboard"]

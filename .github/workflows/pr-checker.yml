@@ -60,6 +60,8 @@ jobs:
         run: .github/scripts/test-guard.sh
       - name: Install tests
         run: .github/scripts/test-install.sh
+      - name: Secret launcher tests
+        run: .github/scripts/test-mcp-secret.sh
       - name: Diagram writer self-check
         run: python3 plugins/dev-flow/skills/diagrams/scripts/dd.py
       - name: Workflow tests

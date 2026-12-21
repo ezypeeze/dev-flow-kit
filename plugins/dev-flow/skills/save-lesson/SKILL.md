@@ -19,7 +19,7 @@ Pick the most specific place that serves every case the lesson covers.
 | Something about an org that must stay on the machine (accounts, IDs, URLs, a security flaw) | the org folder's `CLAUDE.local.md` |
 | Several repos of one project | the project folder's `AGENTS.md` |
 | A mechanical mistake that repeats (a format, an import, a forbidden call) | a check in the repo first (a lint rule, a hook, a CI step), proposed with its diff; a line in `AGENTS.md` only when no tool can catch it |
-| Building, running, testing or proving one repo | the repo's `AGENTS.md` or `docs/references/NN-topic.md` (skill `repo-context`); in a client repo, its local-only `CLAUDE.local.md` |
+| Building, running, testing or proving one repo | the repo's agent docs in their own layout, by default `AGENTS.md` or `docs/references/NN-topic.md` (skill `repo-context`); in a client repo, its local-only `CLAUDE.local.md` |
 
 The org folder is the folder two levels above `$DEVFLOW_ORG_CONFIG`.
 
