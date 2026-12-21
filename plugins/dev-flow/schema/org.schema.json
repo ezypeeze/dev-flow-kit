@@ -50,6 +50,13 @@
       "additionalProperties": { "$ref": "#/$defs/gate" },
       "properties": { "merge": { "const": "ask", "description": "Every merge asks (G32)." } }
     },
+    "docs": {
+      "type": "object", "additionalProperties": false, "description": "How repo-context marks a repo's docs (G144).",
+      "properties": {
+        "marker": { "enum": ["index", "local"], "description": "Where the <!-- docs-layout: <version> --> line goes: the index (default) or the repo's untracked CLAUDE.local.md, so shared docs never name the kit." },
+        "nudge": { "type": "boolean", "description": "false: no session-start line for a repo with no docs yet (default true)." }
+      }
+    },
     "extra_ask": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Ask rules for actions no adapter covers (G73)." },
     "extra_deny": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Deny rules for the org's own secret stores and tools, for example a vault CLI's read command (G98)." },
     "requires": {

@@ -31,6 +31,7 @@ tracker:
   adapter: local            # jira, trello or local, or auto to resolve each ticket (G102)
 # observe: [{ adapter: auto }]  # resolve the service for each environment
 # extra_ask: ["Bash(glab mr merge *)"]  # include the actual CLI and MCP writes that must ask
+# docs: { marker: local, nudge: false }  # the docs-layout line in CLAUDE.local.md; no nudge for undocumented repos (G144)
 environments: []            # G76
 # wiki_org: Example         # the org's folder in $DEVFLOW_WIKI and $DEVFLOW_NOTES
 # knowledge:                # the team's sources, read and never written: confluence, notion or an org adapter
