@@ -29,6 +29,7 @@ git:
   merge: squash
 tracker:
   adapter: local            # jira, trello or local, or auto to resolve each ticket (G102)
+  # server: claude_ai_Atlassian  # a claude.ai connector or a plugin's server, as its tools are named (G142)
 # observe: [{ adapter: auto }]  # resolve the service for each environment
 # extra_ask: ["Bash(glab mr merge *)"]  # include the actual CLI and MCP writes that must ask
 # worktree:                # gitignored files each worktree needs, as git globs from the repo root (G141)
