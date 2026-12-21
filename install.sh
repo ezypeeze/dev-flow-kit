@@ -283,7 +283,7 @@ desired() {
     for d in wiki notes; do r=$(st ".orgs[\"$o\"].$d"); [ -z "$r" ] || V "$sl" "[\"env\",\"DEVFLOW_$(tr '[:lower:]' '[:upper:]' <<< "$d")\"]" "$(str "$r")"; done # the org's own folders win (G99)
     [ "$(yq .client "$y")" = true ] && V "$f/.claude/settings.json" "[\"enabledPlugins\",\"dev-flow-client@$NAME\"]" true
     ask_rules "$y" | sort -u | while IFS= read -r r; do A "$f/.claude/settings.json" '["permissions","ask"]' "$r"; done
-    yq '.extra_deny // [] | .[]' "$y" | while IFS= read -r r; do A "$f/.claude/settings.json" '["permissions","deny"]' "$r"; done
+    yq '(.extra_deny // []) + ((.worktree.copy // []) | map("Read(**/" + sub(".*/"; "") + ")")) | .[]' "$y" | while IFS= read -r r; do A "$f/.claude/settings.json" '["permissions","deny"]' "$r"; done
     yq -o=json -I=0 '.local_mcp // [] | .[]' "$y" |
       while IFS= read -r r; do item --arg k mcp --arg dir "$f" --argjson m "$r"; done
   done
