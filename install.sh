@@ -82,7 +82,9 @@ adapters() { # The adapter files an org.yaml uses: git host, tracker, then each 
   adapter "$f" git-host "$(yq .git.adapter "$1")"; adapter "$f" tracker "$(yq .tracker.adapter "$1")"
   for o in $(yq '.observe // [] | .[].adapter | select(. != "auto")' "$1"); do adapter "$f" observe "$o"; done
   for o in $(yq '.knowledge // [] | .[].adapter' "$1"); do adapter "$f" wiki "$o"; done
+  for o in $(repo_hosts "$1"); do adapter "$f" git-host "$o"; done
 }
+repo_hosts() { yq '[.repos // {} | .[].git.adapter // "" | select(. != "" and . != "auto")] | unique | .[]' "$1"; } # a repo's own git host (G143)
 valid() { # Is this org.yaml valid against the schema, with every adapter it names?
   local y=$1 a
   [ -f "$y" ] && command -v check-jsonschema >/dev/null || return 1
@@ -142,11 +144,17 @@ stages() { # org, org.yaml: stages that name this kit's old name (G103) change a
   n=$(yq '[.stages[] | select(.status == null) | .id] | join(" ")' "$y"); [ -z "$n" ] || [[ $(yq '.tracker.adapter // "local"' "$y") =~ ^(local|auto)$ ]] ||
     say "$1: the stages $n have no tracker status, so moving a ticket cannot reach its tracker: once its server is connected, run install.sh and pick reconfigure"
 }
-no_server() { # org folder: the MCP servers its tracker, health and knowledge sources need that its files do not set up (G110)
-  local y=$1/.claude/org.yaml k a s
-  yq '([.tracker | {"k": "tracker"} * .] + [.observe // [] | .[] | {"k": "observe"} * .] + [.knowledge // [] | .[] | {"k": "wiki"} * .])[] | select(.adapter != "auto") | .k + " " + .adapter + " " + (.server // "")' "$y" |
+no_server() { # org folder: the MCP servers its tracker, health and knowledge sources and requires.connector need that nothing sets up (G110, G142)
+  local y=$1/.claude/org.yaml k a s on=""
+  { yq '([.tracker | {"k": "tracker"} * .] + [.observe // [] | .[] | {"k": "observe"} * .] + [.knowledge // [] | .[] | {"k": "wiki"} * .])[] | select(.adapter != "auto") | .k + " " + .adapter + " " + (.server // "")' "$y"
+    yq '.requires.connector // [] | .[] | "connector - " + .' "$y"; } |
     while read -r k a s; do [ -n "$s" ] || s=$(yq '.requires.mcp // ""' "$(adapter "$1" "$k" "$a")")
-      [ -z "$s" ] || jq -e --arg s "$s" '.mcpServers[$s]' "$1/.mcp.json" >/dev/null 2>&1 || [ -n "$(yq ".local_mcp // [] | .[] | select(.name == \"$s\")" "$y")" ] || echo "$s"; done | sort -u | paste -sd ' ' -
+      [ -z "$s" ] || jq -e --arg s "$s" '.mcpServers[$s]' "$1/.mcp.json" >/dev/null 2>&1 || [ -n "$(yq ".local_mcp // [] | .[] | select(.name == \"$s\")" "$y")" ] && continue
+      if [[ $s =~ ^(claude_ai|plugin)_ ]]; then # a claude.ai connector or a plugin's server: named as its tools are, from claude mcp list
+        [ -n "$on" ] || on=$(cd "$1" && claude mcp list 2>/dev/null | sed -nE 's/^([^:]*(:[^: ]+:[^: ]+)?): .* - .*/\1/p' | sed 's/[^A-Za-z0-9_-]/_/g') || on=-
+        [ "$on" = - ] && { say "cannot list Claude Code's MCP servers to find $s"; continue; }
+        grep -qxF "$s" <<<"$on" || echo "$s"
+      else echo "$s"; fi; done | sort -u | paste -sd ' ' -
 }
 first_commit() { # org, folder: its own repo starts with a commit (G79), only with an identity the user set and nothing secret
   local why="" g=(git -C "$2"); [ -e "$2/.git" ] && ! "${g[@]}" rev-parse -q --verify HEAD >/dev/null || return 0
@@ -160,7 +168,7 @@ first_commit() { # org, folder: its own repo starts with a commit (G79), only wi
   [ -z "$why" ] || { "${g[@]}" rm -rqf --cached . >/dev/null; say "$1: no first commit: $why"; }
 }
 orgs() {
-  local o q f k
+  local o q c f k
   answer '["wiki"]' "Wiki folder, DEVFLOW_WIKI (empty for none):" ""
   answer '["notes"]' "Notes folder, DEVFLOW_NOTES (empty for none):" ""
   if [ "$MODE" = --apply ]; then
@@ -195,11 +203,16 @@ orgs() {
         continue
       fi
     fi
-    stages "$o" "$f/.claude/org.yaml"; q=$(no_server "$f")
+    stages "$o" "$f/.claude/org.yaml"; c="" q=""; for k in $(no_server "$f"); do if [[ $k =~ ^(claude_ai|plugin)_ ]]; then c+="${c:+ }$k"; else q+="${q:+ }$k"; fi; done
+    [ -z "$c" ] || say "$o: Claude Code has no $c. Add a claude.ai connector in claude.ai's settings, or install the plugin that has the server; then run again"
     [ -z "$q" ] || { say "$o: no MCP server in .mcp.json or local_mcp for: $q. Its stages cannot reach them"
       [ "$MODE" = --check ] || [ "$(prompt "Open onboard to set them up? (y/n)" y)" != y ] || onboard "$o" "$f" "org --reconfigure"; }
     q=$(jq -r '[.mcpServers // {} | .. | strings | scan("\\$\\{(\\w+)\\}")[0] | select(startswith("CLAUDE_") | not)] | unique[]' "$f/.mcp.json" 2>/dev/null | while IFS= read -r r; do [ -n "${!r:-}" ] || echo "$r"; done | paste -sd ' ' - || true) # names only, never a value (G111)
     [ -z "$q" ] || say "$o: .mcp.json needs $q, not exported in this shell. Export it in your shell profile, then open a new terminal"
+    # The items the secret launcher reads (G145), checked by name: a value never passes through here.
+    q=$(jq -r '.mcpServers // {} | .[] | if ((.command // "") | endswith("mcp-secret")) then (.args // [] | (index("--") // length) as $i | .[:$i][] | select(test("^[A-Za-z_][A-Za-z0-9_]*=")) | sub("^[^=]*="; ""))
+      elif ((.headersHelper // "") | test("mcp-secret")) then (.headersHelper | split(" ") | last | gsub("[\"'"'"']"; "")) else empty end' "$f/.mcp.json" 2>/dev/null | sort -u | while IFS= read -r r; do "$KIT/plugins/dev-flow/scripts/mcp-secret.sh" --check "$r" 2>/dev/null || echo "$r"; done | paste -sd ' ' - || true)
+    [ -z "$q" ] || say "$o: the system's secret store has no $q. In a terminal, run ~/.config/dev-flow-kit/bin/mcp-secret --store <item> for each"
     answer "[\"orgs\",\"$o\",\"worktrees\"]" "Worktree root for $o:" "$f/.worktrees"
     answer "[\"orgs\",\"$o\",\"git\"]" "Keep $o's config in a git repo in its folder (G79)? (y/n)" y
     # shellcheck disable=SC2046 # one word per CLI name: the org's own needs, then its adapters'
@@ -225,7 +238,8 @@ J() { item --arg k arr --arg f "$1" --argjson path "$2" --argjson v "$3"; } # a 
 ask_rules() { # Gates x adapters (G73). An auto git host or tracker takes every kit adapter's rules, so no write goes unasked (G102).
   local y=$1 g t a srv r ghs trs
   ghs=("$(adapters "$y" | sed -n 1p)"); trs=("$(adapters "$y" | sed -n 2p)")
-  [ "$(yq .git.adapter "$y")" = auto ] && ghs=("$KIT"/plugins/dev-flow/skills/git-host/adapters/*.yaml)
+  for a in $(repo_hosts "$y"); do ghs+=("$(adapter "${y%/.claude/org.yaml}" git-host "$a")"); done
+  [ "$(yq '[.git.adapter, (.repos // {} | .[].git.adapter)] | any_c(. == "auto")' "$y")" = true ] && ghs=("$KIT"/plugins/dev-flow/skills/git-host/adapters/*.yaml)
   [ "$(yq .tracker.adapter "$y")" = auto ] && trs=("$KIT"/plugins/dev-flow/skills/tracker/adapters/*.yaml)
   for g in $(yq '.gates | to_entries | .[] | select(.value == "ask") | .key' "$y"); do
     r=$(for a in "${ghs[@]}"; do yq ".actions.$g // [] | .[]" "$a"; done
@@ -254,6 +268,7 @@ desired() {
   # The pre-commit hook of each working clone the kit ran from, kept when it runs from another copy; none in an agent's own clone (G107).
   { echo "$KIT"; jq -r '.managed[] | select(.k == "link") | .p | select(endswith("/.git/hooks/pre-commit")) | sub("/.git/hooks/pre-commit$"; "")' "$STATE"; } | sort -u |
     while IFS= read -r d; do [ ! "$d" -ef "$r" ] && [ -d "$d/.git" ] && L "$d/.git/hooks/pre-commit" "$d/.githooks/pre-commit"; done || true
+  L "$SDIR/bin/mcp-secret" "$root/plugins/dev-flow/scripts/mcp-secret.sh" # a stable path for .mcp.json: ${HOME}/.config/dev-flow-kit/bin/mcp-secret (G145)
   # Herdr (optional, G70): each mod folder and layout linked into Herdr's home, where Herdr looks for them.
   if [ "$(st .herdr)" = y ] && [ -d "$HERDR" ]; then
     for d in "$root"/herdr/mods/* "$root"/herdr/layouts/*.json; do [ -e "$d" ] && L "$HERDR/${d#"$root"/herdr/}" "$d"; done
@@ -276,7 +291,7 @@ desired() {
     for d in wiki notes; do r=$(st ".orgs[\"$o\"].$d"); [ -z "$r" ] || V "$sl" "[\"env\",\"DEVFLOW_$(tr '[:lower:]' '[:upper:]' <<< "$d")\"]" "$(str "$r")"; done # the org's own folders win (G99)
     [ "$(yq .client "$y")" = true ] && V "$f/.claude/settings.json" "[\"enabledPlugins\",\"dev-flow-client@$NAME\"]" true
     ask_rules "$y" | sort -u | while IFS= read -r r; do A "$f/.claude/settings.json" '["permissions","ask"]' "$r"; done
-    yq '.extra_deny // [] | .[]' "$y" | while IFS= read -r r; do A "$f/.claude/settings.json" '["permissions","deny"]' "$r"; done
+    yq '(.extra_deny // []) + ((.worktree.copy // []) | map("Read(**/" + sub(".*/"; "") + ")")) | .[]' "$y" | while IFS= read -r r; do A "$f/.claude/settings.json" '["permissions","deny"]' "$r"; done
     yq -o=json -I=0 '.local_mcp // [] | .[]' "$y" |
       while IFS= read -r r; do item --arg k mcp --arg dir "$f" --argjson m "$r"; done
   done

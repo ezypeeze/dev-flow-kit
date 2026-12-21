@@ -1,7 +1,8 @@
-# Tools are relative to the MCP server; install.sh prefixes mcp__<server>__ (G73). Names checked against the live server
-# on 2026-12-17: executeWrite and executeDestructive run what has no tool of its own (attachments, links). The last two
-# names are an older server's.
+# Tools are relative to the MCP server; install.sh prefixes mcp__<server>__ (G73). The server is the org's tracker.server
+# when set: a name in .mcp.json, or the claude.ai connector as its tools are named (claude_ai_<name>, G142). Names checked
+# against the live connector on 2026-12-21: executeWrite and executeDestructive run what has no tool of its own
+# (attachments, links, worklogs). The last three names are an older server's (G131).
 requires: { mcp: atlassian }
 actions:
-  tracker_write: [addOrEditJiraIssueComment, transitionJiraIssue, editJiraIssue, createJiraIssue, addOrEditJiraIssueWorklog,
-    executeWrite, executeDestructive, addCommentToJiraIssue, addWorklogToJiraIssue]
+  tracker_write: [addOrEditJiraIssueComment, transitionJiraIssue, editJiraIssue, createJiraIssue, executeWrite, executeDestructive,
+    addOrEditJiraIssueWorklog, addCommentToJiraIssue, addWorklogToJiraIssue]

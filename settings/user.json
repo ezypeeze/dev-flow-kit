@@ -20,7 +20,10 @@
       "Bash(git push -f*)",
       "Bash(git push * --force*)",
       "Bash(git push * -f*)",
-      "Bash(git * --no-verify*)"
+      "Bash(git * --no-verify*)",
+      "Bash(*security find-generic-password*)",
+      "Bash(*secret-tool lookup*)",
+      "Bash(*mcp-secret*)"
     ],
     "ask": [
       "Bash(git reset --hard*)",
