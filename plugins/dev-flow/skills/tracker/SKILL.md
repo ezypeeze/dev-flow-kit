@@ -24,13 +24,13 @@ The contract is fixed; the adapter is the org's. Never call a tracker's tools or
 
 ## The local ticket file
 
-In client mode, after every `read` and `move`, keep `<org folder>/.tickets/<KEY>.md` (format in `adapters/local.md`) in step; with the `local` tracker it is the ticket itself. An own org with a remote tracker keeps no copy (G154). Create it when missing, with only the frontmatter `key`, `title`, `status` and `url`; change only those lines in one that exists.
+After every `read` and `move`, in every org, keep `<org folder>/.tickets/<KEY>.md` (format in `adapters/local.md`) in step: it is the machine's near-real-time view of each ticket (key, title, status and link), which any local tool, such as a terminal sidebar the user sets up, can read without asking the tracker (G112, G154). Create it when missing, with only the frontmatter `key`, `title`, `status` and `url`; change only those lines in one that exists.
 
-- `key` is the org's own key, the one the adapter's recipe names, even when the ticket came as a link or a tracker id.
-- `url` is the ticket's link in the tracker, when it has one.
+- `key` is the org's own key, the one the adapter's recipe names, even when the ticket came as a link or a tracker id, so a tool can name a session after it.
+- `url` is the ticket's link in the tracker, when it has one, so a tool can find the ticket by it.
 
 - `status` is the `status` of the ticket's stage in `org.yaml`, or the stage's `id` when it has none. When the tracker's status maps to no stage, keep the file's value; in a new file use the stage being run, else leave it out. It follows the work's stage even when the client's tracker is not moved.
-- It is a local file, so no `tracker_write` gate applies.
+- In an own org with a remote tracker it is a cache: nothing else goes in it, and the tracker wins when they differ. It is a local file, so no `tracker_write` gate applies.
 - Write `status` only after a `read` of the tracker that succeeded in the same turn: another session may have moved the ticket. When the read fails, retry it alone in its own response; if it fails again, say so and leave the file as it is.
 
 ## The ticket's folder
