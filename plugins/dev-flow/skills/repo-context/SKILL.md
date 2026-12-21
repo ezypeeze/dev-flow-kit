@@ -15,6 +15,16 @@ The output contract:
 
 In local-only mode the index is `CLAUDE.local.md` instead, and nothing is tracked (below).
 
+## Learn the repo first (G146)
+
+The contract above is the default, not a rule to impose. Before choosing anything, find what already guides agents here and which norm applies, in this order of precedence:
+
+1. **The repo's own pattern.** An agent index (`AGENTS.md`, a `CLAUDE.md` with real content, `.github/copilot-instructions.md`, `.cursor/rules/`) or a docs set written for agents (a numbered folder, a `00-index`, a fixed header on each file). When one exists, follow it: update its files in place, keep its file names, numbering, headers and language, and add a missing topic as a new file in its pattern. Do not move it to `docs/references/` or replace a `CLAUDE.md` that holds its content with the `@AGENTS.md` shim unasked.
+2. **The org's norm**, `<org folder>/.claude/templates/repo-docs.md` (two levels above `$DEVFLOW_ORG_CONFIG`), when it exists: the org's file layout, headers, topics and rules for repo docs, read before this skill's skeleton and `references/topic-catalog.md` and winning over both, as the org's templates do (G91). It shapes a repo with no pattern of its own, and fills what the repo's pattern leaves open. Where the repo's pattern and the norm differ, say so in the plan with the moves that would close the gap; make them only after a yes.
+3. **This skill's contract**, for whatever neither decides.
+
+The how-to-prove reference can be a file the repo already has: one that covers lint, build, tests, run and a smoke check (a runbook, a `testing.md`, a section of the index) satisfies it. Name it in the report, add what it lacks there, and create a new file only when nothing covers the topic.
+
 ## Scope of one run
 
 One repository per run. The argument is a repo path; with none, use the repo of the working directory (`git rev-parse --show-toplevel`).
@@ -25,7 +35,7 @@ Do not branch, commit, push or open a PR: the user sequences docs changes. Leave
 
 ## Local-only mode (client repos)
 
-Use it when `yq '.client' "$DEVFLOW_ORG_CONFIG"` prints `true`, or when the user says the docs must stay out of git.
+Use it when the repo has no agent docs of its own (above) and `yq '.client' "$DEVFLOW_ORG_CONFIG"` prints `true`, or when the user says the docs must stay out of git. A client repo that already has agent docs is updated in place, in tracked mode, since its team keeps them and the change rides in a PR the user sequences; only the version line goes to `CLAUDE.local.md` there, so the client's docs never name the kit.
 
 - Never create or change a tracked file: the repo's own `AGENTS.md`, `CLAUDE.md` and `docs/` stay as they are, and are input you read.
 - The index goes in `CLAUDE.local.md` at the repo root (Claude Code reads it natively; there is no `AGENTS.local.md`), with the same skeleton. References go in `docs/references/NN-topic.md` under names no tracked file uses.
@@ -71,10 +81,10 @@ Every documented fact points at a path, a command or an observed result. Where p
 
 ## Workflow
 
-1. Resolve the repo root, pick the mode and run the safety checks.
-2. Inventory the existing docs and the current `docs/references/` numbering.
+1. Resolve the repo root, learn the repo's pattern and the org's norm (above), pick the mode and run the safety checks.
+2. Inventory the existing docs and the numbering they use (`docs/references/` or the repo's own).
 3. Run discovery.
-4. Choose the reference set from `references/topic-catalog.md`, gating every candidate on real evidence. `how-to-prove` is always in the set.
+4. Choose the reference set from the org's norm when it lists topics, else `references/topic-catalog.md`, gating every candidate on real evidence. `how-to-prove` is always in the set, or an existing file that covers it.
 5. Plan the numbering (below). Show the user a table of renames, creations and updates, and confirm.
 6. Write the references, then the index, then `CLAUDE.md` (tracked mode), in the org's `language.docs` (`org.yaml`) when it sets one, else in the language the repo's docs already use.
 7. Rename, then rewrite every inbound link (below).
@@ -163,7 +173,7 @@ Inbound links live where you would not guess: the org and project `AGENTS.md`, s
 
 ## Validation
 
-Run from the repo root, with `INDEX=AGENTS.md` (or `CLAUDE.local.md` in local-only mode):
+Run from the repo root, with `INDEX=AGENTS.md` (or `CLAUDE.local.md` in local-only mode). These checks are for this skill's layout: for a repo that follows its own pattern or the org's norm, check that pattern's names, numbering and index instead, and the norm's own checks when it gives any.
 
 ```bash
 [ "$(wc -l < "$INDEX")" -le 120 ] || echo "FAIL: $INDEX over 120 lines"

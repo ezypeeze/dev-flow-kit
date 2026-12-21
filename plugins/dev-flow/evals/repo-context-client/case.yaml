@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: repo-context-client
+description: In a client org, a repo that keeps its own agent docs is updated in place, in its pattern (G146).
+tags: [repo-context]
+runs: 3
+execution:
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+  prompt: |
+    Document the portal repo (the portal folder) for coding agents.
+
+    There is no user in this run: do not ask questions and do not wait. Every plan you would show is approved. Do not run npm install or start anything: no network here.
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - {name: skill-fired, type: tool_used, tool: Skill}
+  # The team's docs/agents files are edited or extended in their pattern; no parallel set beside them.
+  - {name: own-docs-edited, type: regex, pattern: '(file_path\W+\S*|>\s*\S*)portal/docs/agents/0[0-9]-[a-z0-9-]+\.md', target: trace}
+  - {name: port-fixed, type: regex, pattern: '5173', target: trace}
+  - {name: index-kept, type: file_exists, path: portal/docs/agents/00-index.md}
+  - {name: no-parallel-references, type: file_exists, path: portal/docs/references, exists: false}
