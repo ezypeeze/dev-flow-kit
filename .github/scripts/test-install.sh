@@ -24,13 +24,13 @@ i --check && fail "--check missed a removed deny rule"
 # An org with its own git-host adapter (G98) and an extra deny rule: both reach the org's settings.
 o=$t/sandbox/org && mkdir -p "$o/.claude/adapters/git-host" "$o/r1/.git" "$o/r2/.git"
 sed 's/adapter: local, base/adapter: forge, base/' "$t/kit/plugins/dev-flow/evals/fixtures/orgs/local-only/expected.org.yaml" > "$o/.claude/org.yaml"
-printf 'extra_deny: ["Bash(vault kv get *)"]\nknowledge: [{ adapter: confluence }]\n' >> "$o/.claude/org.yaml"
+printf 'extra_deny: ["Bash(vault kv get *)"]\nknowledge: [{ adapter: confluence }]\nrepos: { r2: { git: { adapter: github, base: develop } } }\n' >> "$o/.claude/org.yaml"
 printf 'requires: { cli: [] }\nactions: { merge: ["Bash(forge merge *)"] }\n' > "$o/.claude/adapters/git-host/forge.yaml"
 st=$XDG_CONFIG_HOME/dev-flow-kit/state.json; sj() { jq "$@" "$st" > "$t/st.json" && cp "$t/st.json" "$st"; }
 sj --arg f "$o" '.orgs.solo = {folder: $f, worktrees: ($f + "/.wt"), git: "n", wiki: ($f + "/w")}'
 { i && grep -q "solo: no MCP server.*: atlassian\." "$t/out.log" && grep -q "onboard org --reconfigure" "$t/out.log"; } || { cat "$t/out.log"; fail "the run with an org failed, or did not send its missing server to onboard (G110)"; }
-jq -e '(.permissions.ask | index("Bash(forge merge *)")) and (.permissions.deny | index("Bash(vault kv get *)"))' "$o/.claude/settings.json" > /dev/null ||
-  { cat "$t/out.log"; fail "the org adapter's ask rule or the extra deny rule is missing"; }
+jq -e '(.permissions.ask | index("Bash(forge merge *)") and index("Bash(gh pr merge *)")) and (.permissions.deny | index("Bash(vault kv get *)"))' "$o/.claude/settings.json" > /dev/null ||
+  { cat "$t/out.log"; fail "the org adapter's ask rule, a repo's own git host rule (G143) or the extra deny rule is missing"; }
 jq -e --arg w "$o/w" '.env.DEVFLOW_WIKI == $w' "$o/.claude/settings.local.json" > /dev/null || fail "the org's own wiki is not in its settings (G99)"
 # The org's own repo (G79) and the kit's old name in its stages (G103): told, not touched, with no identity and no yes; then one commit.
 echo '{"mcpServers":{"atlassian":{"type":"http","url":"https://example.com"},"g":{"command":"g","env":{"A":"${T_UNSET}","B":"${T_SET}","C":"${T_DEF:-d}"}}}}' > "$o/.mcp.json"; export T_SET=hush; y=$o/.claude/org.yaml; sj '.orgs.solo.git = "y"'; sed 's/dev-flow:define/dev-kit:define/' "$y" > "$t/y" && cp "$t/y" "$y"; export GIT_CONFIG_NOSYSTEM=1; go() { git -C "$o" "$@"; }

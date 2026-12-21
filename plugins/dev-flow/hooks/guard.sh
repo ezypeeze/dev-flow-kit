@@ -34,11 +34,19 @@ for _ in 1 2 3 4; do [[ $dir =~ \$\{?([A-Za-z_][A-Za-z0-9_]*)\}? ]] || break; v=
 [[ $dir == /* || -z $cwd ]] || dir=$cwd/$dir
 g() { git -C "$dir" "$@" 2>/dev/null; }
 repo() { g rev-parse --git-dir >/dev/null || no "no git repo at $dir, so the review-comment and identity checks cannot run; use git -C <absolute path>"; }
-base() { # The branch the work merges into: the org's git.base when this repo has it, else the remote's default, else main.
-  local b; b=$([ -f "${DEVFLOW_ORG_CONFIG:-}" ] && yq '.git.base // ""' "$DEVFLOW_ORG_CONFIG" 2>/dev/null)
-  if [ -n "$b" ] && g rev-parse -q --verify "origin/$b" >/dev/null; then echo "origin/$b"; return; fi
-  b=$(g rev-parse --abbrev-ref origin/HEAD) || b=origin/main
-  echo "$b"
+base() { # The branch the work merges into: the repo's git.base in the org's repos, else the org's, else the remote's default,
+  # else main. A branch cut from a release branch (git.release) merges back into it, so the nearest of those wins (G143).
+  local b="" p="" r o c n min="" best=""
+  if [ -f "${DEVFLOW_ORG_CONFIG:-}" ]; then
+    r=$(cd "$(g rev-parse --path-format=absolute --git-common-dir)/.." 2>/dev/null && pwd -P) o=$(cd "${DEVFLOW_ORG_CONFIG%/*}/.." && pwd -P)
+    r=${r#"$o"/}; b=$(R=$r yq '.repos[strenv(R)].git.base // .git.base // ""' "$DEVFLOW_ORG_CONFIG" 2>/dev/null)
+    p=$(R=$r yq '.repos[strenv(R)].git.release // .git.release // ""' "$DEVFLOW_ORG_CONFIG" 2>/dev/null)
+  fi
+  if [ -n "$b" ] && g rev-parse -q --verify "origin/$b" >/dev/null; then b=origin/$b; else b=$(g rev-parse --abbrev-ref origin/HEAD) || b=origin/main; fi
+  for c in "$b" $([ -n "$p" ] && g for-each-ref --sort=-committerdate --count=5 --format='%(refname:short)' "refs/remotes/origin/$p"); do
+    n=$(g rev-list --count "$c..HEAD") || continue; { [ -z "$min" ] || [ "$n" -lt "$min" ]; } && min=$n best=$c
+  done
+  echo "${best:-$b}"
 }
 
 if [[ $cmd =~ git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$) ]]; then
