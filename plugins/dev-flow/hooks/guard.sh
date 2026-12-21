@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # PreToolUse guard for Bash (G10): only what permission rules cannot express. Exit 2 blocks the
 # command and tells Claude why. Refuses: a command that reads secrets (.env files, ~/.ssh, ~/.aws,
-# ~/.claude.json); a commit with no repo identity, with a review comment left or with a leak; a push
-# or merge whose change still has a review comment.
+# ~/.claude.json, the org's worktree.copy files); a commit with no repo identity, with a review
+# comment left or with a leak; a push or merge whose change still has a review comment.
 set -uo pipefail
 input=$(cat)
 cmd=$(jq -r '.tool_input.command // empty' <<<"$input")
@@ -19,7 +19,10 @@ case $cmd in *.claude.json*) no "the home folder's .claude.json holds local MCP 
 readers='(^|[;&|(`[:space:]])((cat|less|more|head|tail|bat|grep|rg|sed|awk|strings|xxd|od|base64|source|diff|jq|yq|printenv|env)([[:space:]]|$)|\.[[:space:]])'; gitc='git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+' nl=$'\n'; quiet="^[[:space:](]*${gitc}(add|commit|diff[[:space:]].*--(stat|numstat|name-only|name-status|shortstat))([[:space:]]|$)"
 # A jq or yq program in single quotes right after its flags, holding jq syntax ('del(.env?) | keys'), is no file unless it loads one; it goes before the line is split, as it may hold a ;.
 prog="s/((^|[|[:space:](])(jq|yq)([[:space:]]+-[^[:space:]'\"]+)*)[[:space:]]+'[^']*[][|(){};?,[:space:]][^']*'/\1 _/g"
-chk() { local s; s=$(sed -E -e 's/\.env\.(example|sample|template|dist)//g' -e "s/(-g|--glob)[= ]+['\"]?![^[:space:]'\"]*['\"]?|--exclude(-dir)?=['\"]?[^[:space:]'\"]*['\"]?|['\"]?:(\((top,)?exclude\)|!)[^[:space:]'\"]*['\"]?//g" -e "s/[|][[:space:]]*(grep|rg)(([[:space:]]+-[a-eg-zA-Z]+)*)[[:space:]]+('[^']*'|\"[^\"]*\"|[^[:space:]|'\"]+)[[:space:]]*([|]|$)/|\5/g" <<<"$1"); [[ $s =~ $quiet ]] && ! [[ $s =~ (\$\(|\`|[[:space:]](-p|--patch|-u|-U[0-9]*|--patch-with-stat)([[:space:]]|$)) ]] && return; [[ $s =~ $readers ]] && [[ $s =~ (\.env([^[:alnum:]_-]|$)|\.ssh/|\.aws/|dev-flow-kit/browser/) ]] && no "that command would print a secret file (.env, ~/.ssh, ~/.aws, a browser login profile); refer to keys by name (G24)"; }
+chk() { local s; s=$(sed -E -e 's/\.env\.(example|sample|template|dist)//g' -e "s/(-g|--glob)[= ]+['\"]?![^[:space:]'\"]*['\"]?|--exclude(-dir)?=['\"]?[^[:space:]'\"]*['\"]?|['\"]?:(\((top,)?exclude\)|!)[^[:space:]'\"]*['\"]?//g" -e "s/[|][[:space:]]*(grep|rg)(([[:space:]]+-[a-eg-zA-Z]+)*)[[:space:]]+('[^']*'|\"[^\"]*\"|[^[:space:]|'\"]+)[[:space:]]*([|]|$)/|\5/g" <<<"$1"); [[ $s =~ $quiet ]] && ! [[ $s =~ (\$\(|\`|[[:space:]](-p|--patch|-u|-U[0-9]*|--patch-with-stat)([[:space:]]|$)) ]] && return; [[ $s =~ $readers ]] && [[ $s =~ ($sec) ]] && no "that command would print a secret file (.env, ~/.ssh, ~/.aws, a browser login profile, the org's worktree.copy files); refer to keys by name (G24, G141)"; }
+# The org's worktree.copy globs are secrets too (G141): each one's file name becomes a pattern, * and ? within a folder.
+sec='\.env([^[:alnum:]_-]|$)|\.ssh/|\.aws/|dev-flow-kit/browser/'
+[ -f "${DEVFLOW_ORG_CONFIG:-}" ] && while IFS= read -r g; do [ -n "$g" ] && sec+="|$g([^[:alnum:]_-]|\$)"; done < <(yq '.worktree.copy // [] | .[] | sub(".*/"; "")' "$DEVFLOW_ORG_CONFIG" 2>/dev/null | sed -E -e 's/[.+()|^$\\{}]/\\&/g' -e 's/\*/[^[:space:]\/]*/g' -e 's/\?/[^[:space:]\/]/g')
 while IFS= read -r line; do if [ -n "${end:-}" ]; then [ "${line#"${line%%[![:space:]]*}"}" = "$end" ] && end=""; continue; fi
   [[ $line =~ (${gitc}commit|gh[[:space:]]+(pr|issue)[[:space:]]+(create|edit|comment)).*\<\<-?[[:space:]]*[\'\"]?([A-Za-z_][A-Za-z0-9_]*) ]] && end=${BASH_REMATCH[5]}; s=$line; [[ $s =~ (load|include|import) ]] || s=$(sed -E "$prog" <<<"$s"); s=${s//&&/$nl}; s=${s//||/$nl}; while IFS= read -r x; do chk "$x"; done <<<"${s//;/$nl}"
 done <<<"$cmd"

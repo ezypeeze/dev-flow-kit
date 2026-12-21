@@ -17,6 +17,9 @@ echo a > a.txt && git add a.txt && git commit -qm init && git push -q origin mai
 run 2 "cat $dot"; run 2 "grep KEY $dot.local"; run 2 "head ~/.ssh/id_ed25519"; run 2 "ls ~/.claude.json"; run 2 "git diff -- $dot"; run 2 "git diff --stat -p -- $dot"; run 2 "git commit -m \"\$(cat $dot)\""; run 2 "echo $dot | xargs cat"; run 2 $'bash <<EOF\ncat '"$dot"$'\nEOF'; run 2 "cat ~/.cache/dev-flow-kit/browser/o/s/chrome/Cookies"; run 2 "cat $dot | grep KEY"; run 2 "ls | grep -f $dot"; run 2 "grep KEY $dot | head -1"; run 2 "jq . $dot"; run 2 "jq -n --rawfile s '$dot' '\$s | length'"; run 2 "yq -n 'load_str(\"$dot\") | length'"; run 2 "bash -c 'cat $dot' | jq '. | length'"
 run 0 "cat $dot.example"; run 0 "cp ../base/$dot $dot"; run 0 "ls -la"; run 0 "git add $dot.development a.txt && git diff --cached --stat"; run 0 $'git commit -F - <<\'EOF\'\nfix: load environment files\n\nthe diff of '"$dot"$' handling\nEOF\ngit status'; run 0 "rg -n sentry -g '!$dot*' ."; run 0 "git diff -- . ':(exclude)$dot*'"; run 0 "ls -a | rg '^\\$dot' | head -3"; run 0 "grep -rn x --exclude=$dot* ."; run 0 "jq -c 'del($dot?) | with_entries(select(.key | test(\"a\";\"i\")))' s.json"
 
+# The org's worktree.copy files are secrets too (G141), in any folder; copying them is fine.
+printf 'worktree: { copy: ["src/**/*.secrets.json", "google-services.json"] }\n' > "$t/org.yaml"; export DEVFLOW_ORG_CONFIG=$t/org.yaml
+run 2 "cat src/Api/appsettings.secrets.json"; run 2 "grep key app/google-services.json"; run 0 "cp ../base/src/Api/appsettings.secrets.json src/Api/"; run 0 "cat src/Api/appsettings.json"; unset DEVFLOW_ORG_CONFIG; run 0 "cat a.secrets.json"
 # Force-push and skipped hooks are refused, also where a deny rule misses them (git -C <dir>).
 run 2 "git push origin main --force"; run 2 "git push -f"; run 2 "git -C $t/repo push --force"; run 2 "git commit --no-verify -m x"; run 0 "git push --follow-tags"
 
