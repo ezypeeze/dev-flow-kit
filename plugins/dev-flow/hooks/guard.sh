@@ -26,6 +26,11 @@ sec='\.env([^[:alnum:]_-]|$)|\.ssh/|\.aws/|dev-flow-kit/browser/'
 while IFS= read -r line; do if [ -n "${end:-}" ]; then [ "${line#"${line%%[![:space:]]*}"}" = "$end" ] && end=""; continue; fi
   [[ $line =~ (${gitc}commit|gh[[:space:]]+(pr|issue)[[:space:]]+(create|edit|comment)).*\<\<-?[[:space:]]*[\'\"]?([A-Za-z_][A-Za-z0-9_]*) ]] && end=${BASH_REMATCH[5]}; s=$line; [[ $s =~ (load|include|import) ]] || s=$(sed -E "$prog" <<<"$s"); s=${s//&&/$nl}; s=${s//||/$nl}; while IFS= read -r x; do chk "$x"; done <<<"${s//;/$nl}"
 done <<<"$cmd"
+# The commands as the shell runs them: a heredoc's body is text (a script's strings, a PR body), unless a shell reads it (G150).
+hd="<<-?[[:space:]]*['\"]?([A-Za-z_][A-Za-z0-9_]*)" shin="(^|[;&|(\`[:space:]])(ba|z)?sh([[:space:]]+-[A-Za-z]+)*[[:space:]]*<<"
+run="" end=""; while IFS= read -r line; do if [ -n "$end" ]; then [ "${line#"${line%%[![:space:]]*}"}" = "$end" ] && end=""; continue; fi
+  [[ $line =~ $hd ]] && e=${BASH_REMATCH[1]} && ! [[ $line =~ $shin ]] && end=$e; run+=$line$nl
+done <<<"$cmd"
 
 # The repo the command works in: git -C <path>, a leading cd <path>, or the session's folder.
 if [[ $cmd =~ git[[:space:]]+-C[[:space:]]+\"?([^\"[:space:]]+) ]]; then dir=${BASH_REMATCH[1]}
@@ -52,7 +57,7 @@ base() { # The branch the work merges into: the repo's git.base in the org's rep
   echo "${best:-$b}"
 }
 
-if [[ $cmd =~ git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$) ]]; then
+if [[ $run =~ git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$) ]]; then
   repo; [ -n "$(g config user.email)" ] ||
     no "this repo has no user.email; ask the user which identity to commit with, never let git invent one"
   g diff --cached | left && no "the staged change still has a review comment; resolve every one first (G19)"
@@ -63,17 +68,17 @@ if [[ $cmd =~ git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[
 fi
 
 # The deny rules say this too, but they miss a command such as `git -C <dir> push --force`.
-[[ $cmd =~ git[[:space:]].*--no-verify ]] && no "hooks are never skipped with --no-verify"
-if [[ $cmd =~ git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+push([[:space:]]|$) ]]; then
-  [[ $cmd =~ [[:space:]](--force|-f|--force-with-lease)([[:space:]=]|$) ]] && no "force-push is never allowed; push a new commit instead"
+[[ $run =~ git[[:space:]].*--no-verify ]] && no "hooks are never skipped with --no-verify"
+if [[ $run =~ git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+push([[:space:]]|$) ]]; then
+  [[ $run =~ [[:space:]](--force|-f|--force-with-lease)([[:space:]=]|$) ]] && no "force-push is never allowed; push a new commit instead"
   repo; g diff "$(base)...HEAD" | left && no "the branch still has a review comment against $(base); resolve them first (G19)"
 fi
 
-if [[ $cmd =~ gh[[:space:]]+pr[[:space:]]+merge([[:space:]]+([^-][^[:space:]]*))? ]]; then
-  pr=${BASH_REMATCH[2]}; [[ $cmd =~ (-R|--repo)[[:space:]=]+([^[:space:]]+) ]] && on=(-R "${BASH_REMATCH[2]}") || on=()
+if [[ $run =~ gh[[:space:]]+pr[[:space:]]+merge([[:space:]]+([^-][^[:space:]]*))? ]]; then
+  pr=${BASH_REMATCH[2]}; [[ $run =~ (-R|--repo)[[:space:]=]+([^[:space:]]+) ]] && on=(-R "${BASH_REMATCH[2]}") || on=()
   d=$(cd "$dir" 2>/dev/null && gh pr diff ${pr:+"$pr"} "${on[@]}" 2>/dev/null) || no "cannot read the PR's diff from $dir to check it for review comments; run the merge from the repo or with -R <owner/repo>"
   left <<<"$d" && no "the PR still has a review comment; resolve them before the merge (G19)"
-elif [[ $cmd =~ bkt[[:space:]].*pr[[:space:]]+merge ]]; then
+elif [[ $run =~ bkt[[:space:]].*pr[[:space:]]+merge ]]; then
   repo; g diff "$(base)...HEAD" | left && no "the branch still has a review comment; resolve them before the merge (G19)"
 fi
 exit 0

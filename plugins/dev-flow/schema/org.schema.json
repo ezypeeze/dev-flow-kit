@@ -101,7 +101,10 @@
       "items": {
         "type": "object", "required": ["adapter"],
         "patternProperties": { "^x-": true }, "additionalProperties": false,
-        "properties": { "adapter": { "$ref": "#/$defs/id" }, "server": { "$ref": "#/$defs/server" } }
+        "properties": {
+          "id": { "$ref": "#/$defs/id", "description": "The name a watch uses for this source, when one adapter serves two (pp and prd servers); unset: the adapter (G150)." },
+          "adapter": { "$ref": "#/$defs/id" }, "server": { "$ref": "#/$defs/server" }
+        }
       }
     },
     "environments": {
@@ -120,14 +123,14 @@
               "name": { "type": "string", "description": "The workflow for on: workflow." },
               "repo": { "type": "string", "description": "For on: pr, the repo that holds the environment's deploy config (for example a GitOps values repo)." },
               "path": { "type": "string", "description": "For on: pr, the file or folder in repo that names what is deployed; {repo} stands for the repo of the change." },
-              "inputs": { "$ref": "#/$defs/inputs" }
+              "inputs": { "$ref": "#/$defs/inputs", "description": "Inputs of the deploy workflow; {version} is the version deployed (1.2.3), {tag} its tag, {sha} its commit (G150)." }
             }
           },
           "watch": {
             "type": "object", "required": ["observe", "minutes"],
             "patternProperties": { "^x-": true }, "additionalProperties": false,
             "properties": {
-              "observe": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+              "observe": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "The observe sources to watch, by id (an entry's id, else its adapter)." },
               "minutes": { "type": "integer", "minimum": 1, "maximum": 120 }
             }
           }
@@ -144,7 +147,7 @@
           "type": "object", "minProperties": 1, "maxProperties": 1, "additionalProperties": false,
           "properties": { "workflow": { "type": "string" }, "tag": { "const": true }, "manual": { "const": true } }
         },
-        "inputs": { "$ref": "#/$defs/inputs", "description": "Inputs of the release workflow; {bump} stands for the computed bump." }
+        "inputs": { "$ref": "#/$defs/inputs", "description": "Inputs of the release workflow; {bump} is the computed bump, {version} and {tag} the version it makes and its tag (G150)." }
       }
     },
     "local_mcp": {
