@@ -24,7 +24,7 @@ The contract is fixed; the adapter is the org's. Never call a tracker's tools or
 
 ## The local ticket file
 
-After every `read` and `move`, in every org, keep `<org folder>/.tickets/<KEY>.md` (format in `adapters/local.md`) in step: it is the machine's near-real-time view of each ticket (key, title, status and link), which any local tool, such as a terminal sidebar the user sets up, can read without asking the tracker (G112, G154). Create it when missing, with only the frontmatter `key`, `title`, `status` and `url`; change only those lines in one that exists.
+After every `read` and `move`, in every org, keep `<org folder>/.tickets/<KEY>.md` (format in `adapters/local.md`) in step: it is the machine's near-real-time view of each ticket (key, title, status and link), which any local tool, such as a terminal sidebar the user sets up, can read without asking the tracker (G112, G155). Create it when missing, with only the frontmatter `key`, `title`, `status` and `url`; change only those lines in one that exists.
 
 - `key` is the org's own key, the one the adapter's recipe names, even when the ticket came as a link or a tracker id, so a tool can name a session after it.
 - `url` is the ticket's link in the tracker, when it has one, so a tool can find the ticket by it.

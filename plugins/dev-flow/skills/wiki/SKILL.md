@@ -1,6 +1,6 @@
 ---
 name: wiki
-description: Find and save knowledge in the user's wiki ($DEVFLOW_WIKI) and private notes ($DEVFLOW_NOTES), whatever their structure, language and properties, and read the team's own sources (Confluence, Notion) by search, link or id; audit and tidy a messy wiki without losing content. Use before planning or deciding (search first), when a fact, decision or correction worth reusing comes up, at the end of every stage ("what we learned and where it goes"), and when the user asks to organise, clean up or start a wiki.
+description: Find and save knowledge in the user's wiki ($DEVFLOW_WIKI) and private notes ($DEVFLOW_NOTES), whatever their structure, language and properties, and read the team's own sources (Confluence, Notion) by search, link or id; check a wiki's notes against those sources (sync, fact-check) and notice what is new; audit and tidy a messy wiki without losing content. Use before planning or deciding (search first), when a fact, decision or correction worth reusing comes up, at the end of every stage ("what we learned and where it goes"), and when the user asks to organise, clean up or start a wiki.
 ---
 
 # Wiki and notes
@@ -37,7 +37,7 @@ The kit needs three things from a note: where a fact came from, when it was last
 
 ## Team sources
 
-The team's own knowledge (a Confluence space, a Notion workspace) is read, never written: what the agent learns goes to the wiki or the notes, with a link to the page. `org.yaml` lists the sources (`knowledge: [{ adapter: confluence }]`). For each, read the org's `<org folder>/.claude/adapters/wiki/<adapter>.md` when it exists, else `adapters/<adapter>.md` in this skill's folder. An adapter has two operations: `search <terms>` and `read <link or id>`; its `.yaml` says which links (`match`, regular expressions) and which ids (`id`) it reads.
+The team's own knowledge (a Confluence space, a Notion workspace) is read, never written: what the agent learns goes to the wiki or the notes, with a link to the page. `org.yaml` lists the sources (`knowledge: [{ adapter: confluence }]`). For each, read the org's `<org folder>/.claude/adapters/wiki/<adapter>.md` when it exists, else `adapters/<adapter>.md` in this skill's folder. An adapter has two operations: `search <terms>` and `read <link or id>`; its `.yaml` says which links (`match`, regular expressions) and which ids (`id`) it reads. Two more are optional, for `sync.md`: `changed <ids> since <date>` (which pages changed, in one call) and `diff <id> <from version>` (what changed since a version).
 
 A note may point at a page by a link, by `<adapter>:<id>` (`confluence:123456`), or by a bare id:
 1. A link: the source whose `match` fits it reads it.
@@ -61,6 +61,10 @@ When you write a reference, write the link, so a person can open it.
 ## Improve a wiki
 
 When the user asks to organise, clean up, standardise or start a wiki, follow `tidy.md`. When you notice a wiki is hard to use while working in it (no index, duplicates, broken links, mixed properties), say so once in one line with the smallest fix and the offer, and carry on; never tidy unasked, and never insist.
+
+## Sync with sources
+
+When the user asks to sync a wiki, to fact-check it, or to check its notes against the team's sources, follow `sync.md`.
 
 ## Save
 
