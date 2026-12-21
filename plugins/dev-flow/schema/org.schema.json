@@ -52,6 +52,15 @@
     },
     "extra_ask": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Ask rules for actions no adapter covers (G73)." },
     "extra_deny": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Deny rules for the org's own secret stores and tools, for example a vault CLI's read command (G98)." },
+    "worktree": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "copy": {
+          "type": "array", "items": { "type": "string", "pattern": "^[^/~\\s][^\\s]*$", "not": { "pattern": "(^|/)\\.\\.(/|$)" } },
+          "description": "Gitignored files the build copies from a repo's base checkout into each worktree: git globs from the repo root, ** for any folder (**/.env*, **/*.secrets.json). Unset: **/.env*. They are secrets too: the guard refuses a command that reads one and install.sh adds a Read deny rule for each file name (G141)."
+        }
+      }
+    },
     "requires": {
       "type": "object", "additionalProperties": false,
       "description": "What the org's own work needs on the machine beyond its adapters; install.sh checks it (G98).",
