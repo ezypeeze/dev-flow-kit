@@ -31,6 +31,6 @@ The org folder is the folder two levels above `$DEVFLOW_ORG_CONFIG`.
 4. After the yes, land it by destination:
    - **Kit:** in the user's own clone of the kit, or their fork (ask for its path if you do not know it; never edit the marketplace copy under `~/.claude/plugins/`, which Claude Code overwrites). Follow that clone's `AGENTS.md` for the base branch and the PR: a work branch `docs/<slug>` from its integration branch, `scripts/check.sh` until it prints "check: all passed", commit, push, open the PR. The merge is the user's.
    - **Org folder:** write the file. The org folder is its own git repo, so the change shows in `git -C <org folder> diff`; commit it there with the user's yes. `CLAUDE.local.md` is never committed.
-   - **Repo:** while the ticket's PR is open, add it as one more commit there. Otherwise give it a worktree and a PR of its own: `git -C <repo> worktree add "$DEVFLOW_WORKTREES/docs-<slug>/<repo>" -b docs/<slug> origin/<base>`, then `dev-flow:git-host` `open-pr`; in a client repo, local-only files are written and never committed.
+   - **Repo:** while the ticket's PR is open, add it as one more commit there. Otherwise give it a worktree and a PR of its own, with no ticket (G158): `dev-flow:git-host` `branch` with type `docs`, then `open-pr`; in a client repo, local-only files are written and never committed.
    - **Local file:** write it; nothing to commit.
 5. With nothing durable to propose, say nothing.
