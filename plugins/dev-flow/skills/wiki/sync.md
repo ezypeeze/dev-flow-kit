@@ -1,6 +1,6 @@
 # Sync a wiki with its sources
 
-Check what a wiki says against the team's sources it cites (a Confluence page, a Notion page), fix what drifted and notice what is new, a little at a time (G153). Sources are only read. The wiki changes only after the user's yes, and the wiki's own rules (its `AGENTS.md`) win on form: how it records a divergence, where candidates go, its keys.
+Check what a wiki says against the team's sources it cites (a Confluence page, a Notion page), fix what drifted and notice what is new, a little at a time (G154). Sources are only read. The wiki changes only after the user's yes, and the wiki's own rules (its `AGENTS.md`) win on form: how it records a divergence, where candidates go, its keys.
 
 ## 1. Scope
 
