@@ -42,5 +42,13 @@ export WT=$t; run 2 "cd \$WT/repo && git push -u origin feat" /; run 2 "cd \${WT
 run 2 "git push" "$t"; run 2 "gh pr merge 7"
 git rm -q d.js && git commit -qm resolved && run 0 "git push -u origin feat"
 
+# The base per repo, and a branch cut from a release branch, are checked against what they merge into, not the org's base (G143).
+git switch -qc develop main && echo "// $mark d" > e.js && git add e.js && git commit -qm e && git push -q origin develop
+git switch -qc f2 && echo f > f.txt && git add f.txt && git commit -qm f && run 2 "git push"
+mkdir -p "$t/.claude" && export DEVFLOW_ORG_CONFIG=$t/.claude/org.yaml && printf 'git: { base: main }\nrepos: { repo: { git: { base: develop } } }\n' > "$DEVFLOW_ORG_CONFIG" && run 0 "git push"
+git switch -qc release/1 main && echo "// $mark r" > g.js && git add g.js && git commit -qm g && git push -q origin release/1
+git switch -qc f3 && echo h > h.txt && git add h.txt && git commit -qm h && run 2 "git push"
+yq -i '.git.release = "release/*"' "$DEVFLOW_ORG_CONFIG" && run 0 "git push"; unset DEVFLOW_ORG_CONFIG
+
 [ "$FAIL" -eq 0 ] && echo "guard tests: passed"
 exit "$FAIL"

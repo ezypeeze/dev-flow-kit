@@ -27,6 +27,10 @@ git:
   base: main
   branch: "{type}/{ticket}-{slug}"
   merge: squash
+  # release: "release/*"     # release branches: a fix to a released version starts from one and goes back to it
+  # types: { fix: bugfix }    # the {type} word when not the conventional type
+# repos:                    # per-repo overrides, by path from the org folder; each key given wins (G143)
+#   shop/api: { git: { base: develop, release: "release/*" } }
 tracker:
   adapter: local            # jira, trello or local, or auto to resolve each ticket (G102)
   # server: claude_ai_Atlassian  # a claude.ai connector or a plugin's server, as its tools are named (G142)

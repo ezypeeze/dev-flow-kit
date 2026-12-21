@@ -82,7 +82,9 @@ adapters() { # The adapter files an org.yaml uses: git host, tracker, then each 
   adapter "$f" git-host "$(yq .git.adapter "$1")"; adapter "$f" tracker "$(yq .tracker.adapter "$1")"
   for o in $(yq '.observe // [] | .[].adapter | select(. != "auto")' "$1"); do adapter "$f" observe "$o"; done
   for o in $(yq '.knowledge // [] | .[].adapter' "$1"); do adapter "$f" wiki "$o"; done
+  for o in $(repo_hosts "$1"); do adapter "$f" git-host "$o"; done
 }
+repo_hosts() { yq '[.repos // {} | .[].git.adapter // "" | select(. != "" and . != "auto")] | unique | .[]' "$1"; } # a repo's own git host (G143)
 valid() { # Is this org.yaml valid against the schema, with every adapter it names?
   local y=$1 a
   [ -f "$y" ] && command -v check-jsonschema >/dev/null || return 1
@@ -232,7 +234,8 @@ J() { item --arg k arr --arg f "$1" --argjson path "$2" --argjson v "$3"; } # a 
 ask_rules() { # Gates x adapters (G73). An auto git host or tracker takes every kit adapter's rules, so no write goes unasked (G102).
   local y=$1 g t a srv r ghs trs
   ghs=("$(adapters "$y" | sed -n 1p)"); trs=("$(adapters "$y" | sed -n 2p)")
-  [ "$(yq .git.adapter "$y")" = auto ] && ghs=("$KIT"/plugins/dev-flow/skills/git-host/adapters/*.yaml)
+  for a in $(repo_hosts "$y"); do ghs+=("$(adapter "${y%/.claude/org.yaml}" git-host "$a")"); done
+  [ "$(yq '[.git.adapter, (.repos // {} | .[].git.adapter)] | any_c(. == "auto")' "$y")" = true ] && ghs=("$KIT"/plugins/dev-flow/skills/git-host/adapters/*.yaml)
   [ "$(yq .tracker.adapter "$y")" = auto ] && trs=("$KIT"/plugins/dev-flow/skills/tracker/adapters/*.yaml)
   for g in $(yq '.gates | to_entries | .[] | select(.value == "ask") | .key' "$y"); do
     r=$(for a in "${ghs[@]}"; do yq ".actions.$g // [] | .[]" "$a"; done
