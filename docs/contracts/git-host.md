@@ -1,6 +1,6 @@
 # Git host contract (G62, G74)
 
-Use `dev-flow:git-host` per repo. Resolve the host via `git.adapter: auto` or use the pinned recipe ([adapter contract](adapter.md)). Read Git defaults from the org, the repo's overrides from `repos.<path>.git` (G143) and other confirmed differences from the repo instructions. Local review records the reviewed SHA, diff and agreed checks. Only hosted review needs `open-pr`.
+Use `dev-flow:git-host` per repo. Resolve the host via `git.adapter: auto` or use the pinned recipe ([adapter contract](adapter.md)). Read Git defaults from the org, the repo's overrides from `repos.<path or glob>.git` (G143, G151) and other confirmed differences from the repo instructions. Local review records the reviewed SHA, diff and agreed checks. Only hosted review needs `open-pr`.
 
 | Operation | Input | Output | Notes |
 |---|---|---|---|

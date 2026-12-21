@@ -51,6 +51,7 @@ actions:                         # one key per gate; its patterns become ask rul
 - **Tracker adapters** list MCP tool names, or `"*"` for every tool of the server.
 - **`requires.mcp`** is the server as its tools are named, `mcp__<server>__<tool>`: a name in `.mcp.json`, a claude.ai connector (`claude_ai_<name>`) or a plugin's server (`plugin_<plugin>_<server>`). The org's `server` key overrides it; `install.sh` finds the last two in `claude mcp list` (G142).
 - **Git-host and observe adapters** list full permission rules.
+- **`writes`** (observe adapters): the server's tool names that change something. A read-only source can sit on a server that also writes (a plugin's Grafana); `install.sh` makes each `mcp__<server>__<tool>` ask whatever the gates say (G150).
 
 ## Checks before using it
 

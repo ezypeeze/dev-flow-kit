@@ -1,3 +1,7 @@
-# Read-only health queries: no write actions, so no ask rules (G73).
+# Health queries only read (G73). A server that also writes (a plugin's Grafana, or mcp-grafana without --disable-write)
+# has these tools ask in every org that uses it (G150); exact names, as the live server lists them.
 requires: { mcp: grafana }
 actions: {}
+writes: [update_dashboard, update_annotation, update_datasource, patch_annotation, create_annotation, create_datasource,
+  create_folder, create_incident, add_activity_to_incident, delete_annotation, alerting_rules_write, alerting_routing_write,
+  alerting_silences_write, alerting_manage_routing, grafana_api_request]

@@ -78,11 +78,14 @@
     },
     "git": { "$ref": "#/$defs/git", "required": ["adapter", "base", "branch", "merge"] },
     "repos": {
-      "type": "object", "description": "Per-repo overrides, keyed by the repo's path from the org folder (shop/api); each key given wins over the org's (G143).",
+      "type": "object", "description": "Per-repo overrides, keyed by the repo's path from the org folder (shop/api) or a glob of paths (shop/*/kube/*, where * also crosses /): the exact path wins, else the first glob that matches, in file order; each key given wins over the org's (G143, G151).",
       "propertyNames": { "pattern": "^[^/~\\s][^\\s]*$", "not": { "pattern": "(^|/)\\.\\.(/|$)" } },
       "additionalProperties": {
         "type": "object", "patternProperties": { "^x-": true }, "additionalProperties": false,
-        "properties": { "git": { "$ref": "#/$defs/git" } }
+        "properties": {
+          "git": { "$ref": "#/$defs/git" },
+          "environments": { "type": "array", "items": { "$ref": "#/$defs/environment" }, "description": "This repo's own delivery: each entry replaces the org's entry with the same id, for this repo only (G151)." }
+        }
       }
     },
     "tracker": {
@@ -93,7 +96,7 @@
         "server": { "$ref": "#/$defs/server" },
         "boards": { "type": "array", "items": { "type": "string" } },
         "criteria": { "type": "string", "description": "Where a ticket keeps its acceptance criteria when not the template's heading: a heading, a checklist name or a field id (G98)." },
-        "ideas": { "type": "string", "description": "Where findings and friction ideas outside the ticket go (G17, B18); unset or client: <org folder>/.claude/ideas.md." }
+        "ideas": { "type": "string", "description": "Where findings and friction ideas outside the ticket go (G17, B18): a tracker list or board by name; notes: ideas.md in the user's notes; unset or client: <org folder>/.claude/ideas.md (G149)." }
       }
     },
     "observe": {
@@ -101,38 +104,15 @@
       "items": {
         "type": "object", "required": ["adapter"],
         "patternProperties": { "^x-": true }, "additionalProperties": false,
-        "properties": { "adapter": { "$ref": "#/$defs/id" }, "server": { "$ref": "#/$defs/server" } }
+        "properties": {
+          "id": { "$ref": "#/$defs/id", "description": "The name a watch uses for this source, when one adapter serves two (pp and prd servers); unset: the adapter (G150)." },
+          "adapter": { "$ref": "#/$defs/id" }, "server": { "$ref": "#/$defs/server" }
+        }
       }
     },
     "environments": {
       "type": "array",
-      "items": {
-        "type": "object", "required": ["id", "deploy"],
-        "patternProperties": { "^x-": true }, "additionalProperties": false,
-        "properties": {
-          "id": { "$ref": "#/$defs/id" },
-          "deploy": {
-            "type": "object", "required": ["on"],
-            "patternProperties": { "^x-": true }, "additionalProperties": false,
-            "properties": {
-              "on": { "enum": ["merge", "release", "workflow", "pr", "local", "manual", "none"], "description": "merge: the merge to branch deploys; release: the release does; workflow: a CI workflow run, by hand or not; pr: a pull request to another repo (GitOps values) deploys once merged; local: the agent builds it and runs it itself (a mobile app's build on an emulator or simulator), before the merge; manual: a person does it; none: someone else does (G76, G98, G117)." },
-              "branch": { "type": "string" },
-              "name": { "type": "string", "description": "The workflow for on: workflow." },
-              "repo": { "type": "string", "description": "For on: pr, the repo that holds the environment's deploy config (for example a GitOps values repo)." },
-              "path": { "type": "string", "description": "For on: pr, the file or folder in repo that names what is deployed; {repo} stands for the repo of the change." },
-              "inputs": { "$ref": "#/$defs/inputs" }
-            }
-          },
-          "watch": {
-            "type": "object", "required": ["observe", "minutes"],
-            "patternProperties": { "^x-": true }, "additionalProperties": false,
-            "properties": {
-              "observe": { "type": "array", "items": { "$ref": "#/$defs/id" } },
-              "minutes": { "type": "integer", "minimum": 1, "maximum": 120 }
-            }
-          }
-        }
-      }
+      "items": { "$ref": "#/$defs/environment" }
     },
     "release": {
       "type": "object", "required": ["version"],
@@ -144,7 +124,7 @@
           "type": "object", "minProperties": 1, "maxProperties": 1, "additionalProperties": false,
           "properties": { "workflow": { "type": "string" }, "tag": { "const": true }, "manual": { "const": true } }
         },
-        "inputs": { "$ref": "#/$defs/inputs", "description": "Inputs of the release workflow; {bump} stands for the computed bump." }
+        "inputs": { "$ref": "#/$defs/inputs", "description": "Inputs of the release workflow; {bump} is the computed bump, {version} and {tag} the version it makes and its tag (G150)." }
       }
     },
     "local_mcp": {
@@ -164,6 +144,33 @@
     }
   },
   "$defs": {
+    "environment": {
+    "type": "object", "required": ["id", "deploy"],
+    "patternProperties": { "^x-": true }, "additionalProperties": false,
+    "properties": {
+      "id": { "$ref": "#/$defs/id" },
+      "deploy": {
+        "type": "object", "required": ["on"],
+        "patternProperties": { "^x-": true }, "additionalProperties": false,
+        "properties": {
+          "on": { "enum": ["merge", "release", "workflow", "pr", "local", "manual", "none"], "description": "merge: the merge to branch deploys; release: the release does; workflow: a CI workflow run, by hand or not; pr: a pull request to another repo (GitOps values) deploys once merged; local: the agent builds it and runs it itself (a mobile app's build on an emulator or simulator), before the merge; manual: a person does it; none: someone else does (G76, G98, G117)." },
+          "branch": { "type": "string" },
+          "name": { "type": "string", "description": "The workflow for on: workflow." },
+          "repo": { "type": "string", "description": "For on: pr, the repo that holds the environment's deploy config (for example a GitOps values repo)." },
+          "path": { "type": "string", "description": "For on: pr, the file or folder in repo that names what is deployed; {repo} stands for the repo of the change." },
+          "inputs": { "$ref": "#/$defs/inputs", "description": "Inputs of the deploy workflow; {version} is the version deployed (1.2.3), {tag} its tag, {sha} its commit (G150)." }
+        }
+      },
+      "watch": {
+        "type": "object", "required": ["observe", "minutes"],
+        "patternProperties": { "^x-": true }, "additionalProperties": false,
+        "properties": {
+          "observe": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "The observe sources to watch, by id (an entry's id, else its adapter)." },
+          "minutes": { "type": "integer", "minimum": 1, "maximum": 120 }
+        }
+      }
+    }
+  },
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
     "server": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$", "description": "An MCP server as its tools are named, mcp__<server>__<tool>: a name in .mcp.json (atlassian), a claude.ai connector (claude_ai_<name>, its name with each other character as _) or a plugin's server (plugin_<plugin>_<server>), when not the adapter's default (G142)." },
     "git": {
