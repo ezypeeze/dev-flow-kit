@@ -49,6 +49,7 @@ actions:                         # one key per gate; its patterns become ask rul
 - **`actions`:** the keys are gate names (`commit`, `push`, `pr`, `merge`, `tracker_write`, `deploy`, `release`). A read-only adapter has `actions: {}`.
 - **Gates:** `merge` is always ask (G32), so include the merge commands the team uses.
 - **Tracker adapters** list MCP tool names, or `"*"` for every tool of the server.
+- **`requires.mcp`** is the server as its tools are named, `mcp__<server>__<tool>`: a name in `.mcp.json`, a claude.ai connector (`claude_ai_<name>`) or a plugin's server (`plugin_<plugin>_<server>`). The org's `server` key overrides it; `install.sh` finds the last two in `claude mcp list` (G142).
 - **Git-host and observe adapters** list full permission rules.
 
 ## Checks before using it
@@ -62,3 +63,4 @@ actions:                         # one key per gate; its patterns become ask rul
 - **The guard** checks review comments (`DF:`) before `git push`, `gh pr merge` and Bitbucket merges. A merge through another host relies on its ask rule and the review stage.
 - **Org-specific deploy targets** need no adapter: workflows (`deploy.on: workflow`, with `inputs`), GitOps deploy repos (`deploy.on: pr`, with `repo` and `path`) and hand-run steps (`manual`) are data in `org.yaml`.
 - **Secret stores:** their read commands go in `extra_deny` and their CLIs in `requires.cli`.
+- **MCP tokens that expire or must not sit in a shell profile:** the kit's launcher reads them from the system's secret store when the server starts (`mcp-secret`, G145); a login script that refreshes a token writes the same item. A recipe names the item, never the value.

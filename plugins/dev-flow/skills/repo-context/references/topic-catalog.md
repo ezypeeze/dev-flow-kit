@@ -28,6 +28,12 @@ Mark every command you did not see work as unverified. Keep it true when command
 **Earned when** the repo has more than one project, module or deployable, or a request flows through layers worth tracing. Almost always.
 **Contents** the projects or modules and what each owns, the boundaries between them, entry points with paths, the runtime flow of a typical request or job, and which local or internal packages it depends on and why.
 **Keep out** per-endpoint detail, config keys, style rules.
+**Diagrams** the runtime flow is a Mermaid block with its step table; with more than one deployable, the components go in `docs/diagrams/` (topic `diagrams`).
+
+### `diagrams`
+**Earned when** the repo has more than one deployable, or a flow crosses systems (a queue, a webhook, another team's service) that text alone makes hard to follow.
+**Contents** not a file in `docs/references/`: `docs/diagrams/<component>.drawio` with one page per main flow and its PNG pages, made with skill `diagrams`, and one index row ("Read when…: tracing a flow end to end, before changing who calls whom") pointing at the folder. The numbered steps match the flow's Mermaid table in the reference that owns it.
+**Keep out** what changes every sprint (a diagram nobody updates is worse than none), and vendor or cloud icons.
 
 ### `local-setup`
 **Earned when** getting a working dev environment takes more than one command, or needs services, containers, seeded data or credentials.
