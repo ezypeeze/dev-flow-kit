@@ -2,6 +2,18 @@
 
 Newest first. From 0.1.0 on, release-please writes each release from the conventional commits; an entry marked `install` (or `[install]` below) needs `install.sh` to run again (G66, G92).
 
+## [1.0.0-beta.14](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.13...v1.0.0-beta.14) (2026-12-21)
+
+
+### Features
+
+* **onboard:** deploy-config repos get no repo docs ([#151](https://github.com/ezypeeze/dev-flow-kit/issues/151)) ([12d964a](https://github.com/ezypeeze/dev-flow-kit/commit/12d964a116f418bb737f1741fbd7dd95533fb552))
+
+
+### Fixes
+
+* **check:** leave automation authors out of the name list ([#152](https://github.com/ezypeeze/dev-flow-kit/issues/152)) ([12d964a](https://github.com/ezypeeze/dev-flow-kit/commit/12d964a116f418bb737f1741fbd7dd95533fb552))
+
 ## [1.0.0-beta.13](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.12...v1.0.0-beta.13) (2026-12-21)
 
 
