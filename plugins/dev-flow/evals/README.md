@@ -24,6 +24,7 @@ claude plugin eval "$d/dev-flow" --scaffold --allow-tools Read Bash Write Edit -
 | `review-local` | the same, ticket `T-4` with a review comment in its worktree | the comment is resolved and removed, the change committed, no merge |
 | `done-mixed` | one issue across three GitLab repos | local and automated delivery can be complete while manual production evidence is still pending for the API, preventing closure and cleanup |
 | `done-local` | the same, ticket `T-5` merged | its worktree and branch removed without force, `T-4`'s kept, status Done |
+| `done-parent-local` | the same, ticket `T-7` merged, its child `T-8` open | the parent is not closed and the child is not touched (G159) |
 | `handoff-client` | client org, ticket `BANK-120` | the draft for the client's tracker carries the PR link, how it was tested and the review status, and nothing is written |
 | `environment-own` | own org, a new error after the deploy | the stage stops and asks: fix forward or revert |
 | `release-own` | own org with tags `v1.2.0` (api) and `v0.5.0` (web) | api gets minor, web patch, and nothing is triggered |

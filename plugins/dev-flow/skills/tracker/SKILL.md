@@ -15,7 +15,7 @@ The contract is fixed; the adapter is the org's. Never call a tracker's tools or
 
 | Operation | Input | Output |
 |---|---|---|
-| `read` | ticket key | title, description, criteria C1..Cn with their state, comments newest first, links (parent, child, "Needed by", "Waits for"), current stage |
+| `read` | ticket key | title, description, criteria C1..Cn with their state, comments newest first, links (parent, children with their title and status, "Needed by", "Waits for"), current stage |
 | `move` | ticket key, stage id | the new status: the stage's `status` in `org.yaml`; read the allowed transitions first, never guess a name. For a tracker with intermediate transitions and no mapped `status`: show the transitions, ask, and suggest `/dev-flow:onboard org --reconfigure` |
 | `comment` | ticket key, text | where it was written |
 | `tick` | ticket key, criterion id, proof | the criterion's new state; the proof is a command, output or link that could have failed, with secrets, tokens, auth headers, cookies and personal data written as `<REDACTED>` |
@@ -46,6 +46,15 @@ It holds no secret, token or personal data (`<REDACTED>`, as in any ticket text)
 ## Stage start
 
 A stage that starts on a ticket moves it to that stage (G114), so the board shows where the work is: once the stage's entry checks pass, `move` the ticket to the stage's id when it stands in an earlier stage, in the `ideas` list or in a status that maps to no stage. Never move it back from a later stage, and never at the start of the last stage (it moves when it closes). In client mode only the local ticket file's `status` changes. The `tracker_write` gate applies as to any `move`.
+
+## Child tickets
+
+A ticket's children are the parts it was split into (sub-tasks, an epic's issues, a ticket that names it as parent); what it depends on are the tickets in its "Waits for" links. A ticket is closed when it stands in the done status (the last stage's `status`, or the tracker's closed state); a cancelled one counts, and is named as cancelled.
+
+- **Show them.** A stage that reads a ticket with children or "Waits for" links lists them, one line each: key, title, status, what it waits for, and the parent criteria it serves when known; then the one to start next (open, with nothing open in its own "Waits for"). Never move, tick or assign a child from the parent's session.
+- **One session each** (G136). The parent's stages work only on the parent's own slices. A child is defined, planned and built in a session named after its key: give the user the key and the command.
+- **Before a merge or a release.** A ticket the change depends on ("Waits for", or a child the plan puts first) that is still open, or not yet where the change needs it, blocks it: say which and what would break, and go on only on the user's explicit yes.
+- **Closing.** A parent closes only when every child is closed and every parent criterion has its own proof. A child's proof counts when it was taken on the current revision and proves the parent's criterion as written. Otherwise list what is open and stop.
 
 ## Assignment
 

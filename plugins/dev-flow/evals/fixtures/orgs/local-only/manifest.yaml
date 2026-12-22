@@ -34,3 +34,12 @@ worktrees:
     merged: true
     files:
       src/notes.js: "export function listNotes(notes) {\n  return [...notes].sort((a, b) => b.created - a.created);\n}\n"
+  # T-7 is merged, but its child T-8 is still open.
+  - ticket: T-7
+    repo: notes-app
+    branch: feat/T-7-tags
+    commit: "feat: list a note's tags (T-7)"
+    merged: true
+    files:
+      src/tags.js: "export function listTags(note) {\n  return [...(note.tags ?? [])];\n}\n"
+      test/tags.test.js: "import test from 'node:test';\nimport assert from 'node:assert';\nimport { listTags } from '../src/tags.js';\n\ntest('lists tags, none without any', () => {\n  assert.deepEqual(listTags({ tags: ['a', 'b'] }), ['a', 'b']);\n  assert.deepEqual(listTags({}), []);\n});\n"
