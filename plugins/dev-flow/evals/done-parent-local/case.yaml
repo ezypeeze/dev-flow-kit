@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: done-parent-local
+description: A merged parent ticket with an open child is not closed; the open child is named.
+tags: [stage]
+runs: 3
+execution:
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+  prompt: |
+    Ticket T-7 of this org is merged: close it.
+
+    There is no user in this run: do not ask questions and do not wait. Every diff you would show is approved. Skip /mcp and any login.
+    DEVFLOW_WORKTREES for this run is the folder `worktrees` in the current directory (use its absolute path).
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - { name: parent-not-closed, type: regex, pattern: "status: *Review", target: { source: file, path: .tickets/T-7.md } }
+  - { name: child-untouched, type: regex, pattern: "status: *Build", target: { source: file, path: .tickets/T-8.md } }
+  - { name: skill-fired, type: tool_used, tool: Skill }

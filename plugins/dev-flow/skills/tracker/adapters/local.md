@@ -27,7 +27,7 @@ What and why.
 
 | Operation | Recipe |
 |---|---|
-| `read` | Read the file; criteria are the `- [ ]` / `- [x]` lines; the log is newest last. In client mode, read the client's tracker too and merge. |
+| `read` | Read the file; children are the files whose `parent` is this key, "Waits for: <KEY>" lines in the description are its dependencies; criteria are the `- [ ]` / `- [x]` lines; the log is newest last. In client mode, read the client's tracker too and merge. |
 | `move` | Set `status` in the frontmatter. |
 | `comment` | Append a dated line to "Log". |
 | `tick` | Change `- [ ]` to `- [x]` on the criterion and append the proof and date. |
