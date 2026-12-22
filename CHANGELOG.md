@@ -2,6 +2,13 @@
 
 Newest first. From 0.1.0 on, release-please writes each release from the conventional commits; an entry marked `install` (or `[install]` below) needs `install.sh` to run again (G66, G92).
 
+## [1.0.0-beta.16](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.15...v1.0.0-beta.16) (2026-12-22)
+
+
+### Features
+
+* **tracker:** follow a parent ticket through its children ([#160](https://github.com/ezypeeze/dev-flow-kit/issues/160)) ([6e7765a](https://github.com/ezypeeze/dev-flow-kit/commit/6e7765aae38f46edca1f3567c104e2e646e29ce5))
+
 ## [1.0.0-beta.15](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.14...v1.0.0-beta.15) (2026-12-21)
 
 
