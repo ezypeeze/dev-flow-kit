@@ -6,7 +6,7 @@ The server gives some operations a tool of their own and runs the rest through `
 
 | Operation | Recipe |
 |---|---|
-| `read` | `getJiraIssue` with the key (fields: summary, description, status, issuelinks, parent, subtasks, comment); `listJiraIssueComments` for the comments. Criteria: the "Acceptance criteria" section of the description, numbered C1..Cn in order. In client mode, merge with the ticks in the local ticket file. |
+| `read` | `getJiraIssue` with the key (fields: summary, description, status, issuelinks, parent, subtasks, comment); `listJiraIssueComments` for the comments. Children: `searchJiraIssuesUsingJql` with `parent = <KEY>` (sub-tasks and an epic's issues), fields summary, status, issuelinks. Criteria: the "Acceptance criteria" section of the description, numbered C1..Cn in order. In client mode, merge with the ticks in the local ticket file. |
 | `move` | `executeRead` `listJiraIssueTransitions`, pick the transition whose target status equals the stage's `status`, then `transitionJiraIssue`. If none matches, show the user the available ones. |
 | `comment` | `addOrEditJiraIssueComment` (an older server: `addCommentToJiraIssue`; client mode: local file instead). |
 | `tick` | Jira has no checkbox for criteria: write "C<n> ✓ <proof>" in a comment (client mode: tick it in the local file). |

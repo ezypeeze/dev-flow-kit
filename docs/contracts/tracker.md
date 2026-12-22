@@ -4,12 +4,16 @@ Use `dev-flow:tracker` with a pinned recipe or `tracker.adapter: auto` ([adapter
 
 | Operation | Input | Output | Notes |
 |---|---|---|---|
-| `read` | ticket key | title, description, acceptance criteria (C1..Cn) with their state, comments newest first, links (parent, child, "Needed by", "Waits for"), current stage | Never writes to the tracker. Like `move`, it keeps the local ticket file's `key`, `title`, `status` and `url` in step (G112, G113). A link or a tracker id as input gives the org's own key. |
+| `read` | ticket key | title, description, acceptance criteria (C1..Cn) with their state, comments newest first, links (parent, children with their title and status, "Needed by", "Waits for"), current stage | Never writes to the tracker. Like `move`, it keeps the local ticket file's `key`, `title`, `status` and `url` in step (G112, G113). A link or a tracker id as input gives the org's own key. |
 | `move` | ticket key, stage id from `org.yaml` | the new stage | Maps the stage id to its `status` in `org.yaml`; reads the allowed transitions first and never guesses a name. |
 | `comment` | ticket key, text | where it was written | The "where we are" comment of each stage (G17). |
 | `tick` | ticket key, criterion id, proof | the criterion's new state | Proof is a command, output or link that could have failed (G33). |
 | `create` | title, description, list or type, optional parent | the new key | Findings outside the ticket go to the org's ideas list (G17). |
 | `assign` | ticket key, a person, `me`, or none | the new assignee, read back | At a stage's start when it has `assign`, or when the user asks, in any stage. People live under `## People` in the org's `CLAUDE.local.md`, never in `org.yaml` (G152). |
+
+## Child tickets
+
+Every adapter's `read` gives the children and the "Waits for" tickets; what the stages do with them is in the tracker skill, "Child tickets" (G159).
 
 ## Client mode
 

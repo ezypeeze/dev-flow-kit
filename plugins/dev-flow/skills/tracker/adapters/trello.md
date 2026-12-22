@@ -15,7 +15,7 @@ Card keys are a board prefix and a number (`<PREFIX>-<n>`); `tracker.boards` lis
 
 | Operation | Recipe |
 |---|---|
-| `read` | Find the card by key on its board; read its description, its "Acceptance criteria" checklist (items C1..Cn and their state), its comments and its attachments or links ("Needed by", "Waits for" lines in the description). The current stage is the card's list. |
+| `read` | Find the card by key on its board; read its description, its "Acceptance criteria" checklist (items C1..Cn and their state), its comments and its attachments or links ("Needed by", "Waits for" lines in the description; the cards in "Waits for" lines are read for their list, and the children are the cards this one names in "Waits for" or that name it in "Needed by"). The current stage is the card's list. |
 | `move` | Move the card to the list named by the stage's `status`. |
 | `comment` | Add a comment to the card. |
 | `tick` | Mark the checklist item C<n> complete, then comment "C<n> ✓ <proof>". |
