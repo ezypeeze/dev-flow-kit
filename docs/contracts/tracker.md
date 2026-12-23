@@ -8,7 +8,7 @@ Use `dev-flow:tracker` with a pinned recipe or `tracker.adapter: auto` ([adapter
 | `move` | ticket key, stage id from `org.yaml` | the new stage | Maps the stage id to its `status` in `org.yaml`; reads the allowed transitions first and never guesses a name. |
 | `comment` | ticket key, text | where it was written | The "where we are" comment of each stage (G17). |
 | `tick` | ticket key, criterion id, proof | the criterion's new state | Proof is a command, output or link that could have failed (G33). |
-| `create` | title, description, list or type, optional parent | the new key | Findings outside the ticket go to the org's ideas list (G17). |
+| `create` | title, description, list or type, optional parent | the new key | Findings outside the ticket go to the org's ideas list (G17); never one about the kit or the machine (G161). |
 | `assign` | ticket key, a person, `me`, or none | the new assignee, read back | At a stage's start when it has `assign`, or when the user asks, in any stage. People live under `## People` in the org's `CLAUDE.local.md`, never in `org.yaml` (G152). |
 
 ## Child tickets
