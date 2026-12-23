@@ -97,7 +97,7 @@
         "server": { "$ref": "#/$defs/server" },
         "boards": { "type": "array", "items": { "type": "string" } },
         "criteria": { "type": "string", "description": "Where a ticket keeps its acceptance criteria when not the template's heading: a heading, a checklist name or a field id (G98)." },
-        "ideas": { "type": "string", "description": "Where findings and friction ideas outside the ticket go (G17, B18): a tracker list or board by name; notes: ideas.md in the user's notes; unset or client: <org folder>/.claude/ideas.md (G149)." }
+        "ideas": { "type": "string", "description": "Where findings and friction ideas outside the ticket go (G17, B18): a tracker list or board by name; notes: ideas.md in the user's notes; unset or client: <org folder>/.claude/ideas.md (G149). Ideas about the kit or the machine never go here (G161)." }
       }
     },
     "observe": {

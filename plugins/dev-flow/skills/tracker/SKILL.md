@@ -19,7 +19,7 @@ The contract is fixed; the adapter is the org's. Never call a tracker's tools or
 | `move` | ticket key, stage id | the new status: the stage's `status` in `org.yaml`; read the allowed transitions first, never guess a name. For a tracker with intermediate transitions and no mapped `status`: show the transitions, ask, and suggest `/dev-flow:onboard org --reconfigure` |
 | `comment` | ticket key, text | where it was written |
 | `tick` | ticket key, criterion id, proof | the criterion's new state; the proof is a command, output or link that could have failed, with secrets, tokens, auth headers, cookies and personal data written as `<REDACTED>` |
-| `create` | title, description, list or type, optional parent | the new key; findings outside a ticket go to `ideas`; the text names behaviour, not file paths or line numbers |
+| `create` | title, description, list or type, optional parent | the new key; findings outside a ticket go to `ideas`, never one about the kit or this machine (Friction ideas); the text names behaviour, not file paths or line numbers |
 | `assign` | ticket key, a person, `me`, or none to unassign | the ticket's new assignee, read back; a name the tracker resolves to several people or none is shown to the user, never guessed |
 
 ## The local ticket file
@@ -86,7 +86,8 @@ What made a stage slow or unprovable, said once so the flow gets better in any o
 
 - One line: `- [proposed] Friction: <what blocked> — <the smallest fix> — <what it unblocks> (<ticket>, <date>)`.
 - Each stage's closing note ends with `Friction: <the idea added, or none>`, so a stage that skipped this shows it. A failed command, a wait or a workaround in the stage is evidence enough; "none" means none of those happened.
-- Where: `ideas` from `org.yaml`: a list or board in an own org, through `create`; `notes`, the file `ideas.md` in `$DEVFLOW_NOTES` (in its `wiki_org` folder when set), created when missing; in client mode, or with no `ideas`, the local file `<org folder>/.claude/ideas.md`, created when missing. A client's ideas are proposals the user takes to the team, never our PRs.
+- Whose it is comes first (G161): would someone on the team who uses neither the kit nor this machine meet the same problem? If not, it is about the kit (its skills, agents, guard, worktrees), Claude Code and its commands, or this machine's clones and tools: it goes to the local file `~/.config/dev-flow-kit/ideas.md`, created when missing, and never to a tracker, the org's ideas or the user's notes, whatever `ideas` says. An idea with a part of each is two lines, each in its own place, and the org's line does not mention the kit. When unsure, use the local file.
+- Where an org's idea goes: `ideas` from `org.yaml`: a list or board in an own org, through `create`; `notes`, the file `ideas.md` in `$DEVFLOW_NOTES` (in its `wiki_org` folder when set), created when missing; in client mode, or with no `ideas`, the local file `<org folder>/.claude/ideas.md`, created when missing. A client's ideas are proposals the user takes to the team, never our PRs.
 - Before adding, read the list: skip what is already there; never repeat a `[declined]` one unless its cause changed, and then say what changed. The user changes the state (`[accepted]`, `[declined]`); nothing reminds them.
 
 ## Gates
