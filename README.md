@@ -89,7 +89,7 @@ The kit should fit an org that works differently, through data and adapters, wit
 
 | Path | What it holds |
 |---|---|
-| `plugins/dev-flow/` | The plugin: the global rules (`rules.md`), skills, agents, hooks (the guard), the `org.yaml` schema, the templates onboard starts from, evals and workflows |
+| `plugins/dev-flow/` | The plugin: the global rules (`rules.md`), skills, agents, hooks (the guard, the session name), the `org.yaml` schema, the templates onboard starts from, evals and workflows |
 | `plugins/dev-flow-client/` | The client rules, enabled in a client org |
 | `settings/user.json` | The deny and ask rules the installer merges into `~/.claude/settings.json` |
 | `docs/` | Decisions (`DECISIONS.md`), the build plan, how to change a skill (`SKILLS.md`), and the tracker, git-host, stage and adapter contracts |
