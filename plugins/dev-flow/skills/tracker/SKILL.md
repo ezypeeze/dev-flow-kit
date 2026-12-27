@@ -45,7 +45,7 @@ It holds no secret, token or personal data (`<REDACTED>`, as in any ticket text)
 
 ## Stage start
 
-A stage that starts on a ticket moves it to that stage (G114), so the board shows where the work is: once the stage's entry checks pass, `move` the ticket to the stage's id when it stands in an earlier stage, in the `ideas` list or in a status that maps to no stage. Never move it back from a later stage, and never at the start of the last stage (it moves when it closes). In client mode only the local ticket file's `status` changes. The `tracker_write` gate applies as to any `move`.
+A stage that starts on a ticket moves it to that stage (G114), so the board shows where the work is: once the stage's entry checks pass, `move` the ticket to the stage's id when it stands in an earlier stage, in the `ideas` list or in a status that maps to no stage. Never move it back from a later stage, and never at the start of the last stage (it moves when it closes). A plan delivered in parts moves the ticket past a stage only when every slice has passed it: until then it stays there, and each stage's comment gives the state per slice, so the board never shows as delivered what is not built (G162). A move the user asks for is done, after saying which slices are missing. In client mode only the local ticket file's `status` changes. The `tracker_write` gate applies as to any `move`.
 
 ## Child tickets
 

@@ -24,6 +24,7 @@ Every session, org and repo. The org's `AGENTS.md` and `org.yaml` and the repo's
 - An ask without a matching native permission prompt requires an explicit yes in the session before the action. Discovery grants no permission. Never switch tools to bypass a gate.
 - When the user is away or says to carry on, continue with whatever needs no money, server, secret or merge, and list at the end what only they can decide.
 - When you need the user mid-way, ask in the session and stop.
+- When you ask the user to read a diff, edit a file or open a page, open it for them (the editor and browser their notes name) instead of only naming it (G162).
 
 ## Sessions
 
@@ -55,7 +56,7 @@ Every session, org and repo. The org's `AGENTS.md` and `org.yaml` and the repo's
 ## Tools
 
 - Prefer the agent's own tools (read, search, edit) to shell equivalents. In the shell prefer `rg`, `fd`, `jq`, `yq` and `gh`; `ast-grep` for structural patterns.
-- A long command (a build, a test suite, a deploy) runs in the agent's own background mode with the command itself in the foreground of that shell, never behind `&`, `nohup` or a subshell: its end then wakes the session. Before saying a job is running, check its process or its log. When the user is away, watch the log until the job ends (a Monitor with an until-loop) and carry on from its result. A subagent has no Monitor: it runs a long command in the foreground with the Bash tool's longest timeout, or in the background and waits for its end notice; it never polls with `sleep`, never waits on a process by name (another session's build has the same name), and never kills a process it did not start. A long run left unattended on macOS runs under `caffeinate -i`, so the machine does not idle it to a halt (G138).
+- A long command (a build, a test suite, a deploy) runs in the agent's own background mode with the command itself in the foreground of that shell, never behind `&`, `nohup` or a subshell: its end then wakes the session. Before saying a job is running, check its process or its log. When the user is away, watch the log until the job ends (a Monitor with an until-loop) and carry on from its result. A subagent has no Monitor: it runs a long command in the foreground with the Bash tool's longest timeout, or in the background and waits for its end notice; it never polls with `sleep`, never waits on a process by name (another session's build has the same name), and never kills a process it did not start. On macOS, work that waits on long commands or subagents runs beside `caffeinate -i`, whether or not the user is watching, so the machine does not idle it to a halt (G138, G162).
 - A check whose exit code is the proof (tests, a format check, a scan) runs unfiltered, or piped under `set -o pipefail`: a filter or an output-summarising proxy can hide a failure. Read its result before the next step, and never chain a commit or a push after it in the same call.
 - Shrink a screenshot before reading it, to about 1000 px on its longest side (`sips -Z 1000` on macOS, `magick <in> -resize 1000x1000 <out>`), and keep the original as the proof: a full-size phone screenshot fills the context.
 
