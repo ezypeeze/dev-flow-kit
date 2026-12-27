@@ -8,6 +8,7 @@ key: T-12
 title: Short title
 status: Build            # a stage's status from org.yaml
 parent: T-3              # optional
+waits_for: [T-2, T-5]    # optional, on one line
 assignee: <person>       # optional, written by assign
 ---
 
@@ -27,9 +28,10 @@ What and why.
 
 | Operation | Recipe |
 |---|---|
-| `read` | Read the file; children are the files whose `parent` is this key, "Waits for: <KEY>" lines in the description are its dependencies; criteria are the `- [ ]` / `- [x]` lines; the log is newest last. In client mode, read the client's tracker too and merge. |
+| `read` | Read the file; children are the files whose `parent` is this key, "Waits for" is `waits_for` (and older "Waits for: <KEY>" lines in the description), "Needed by" the files whose `waits_for` has this key; criteria are the `- [ ]` / `- [x]` lines; the log is newest last. In client mode, read the client's tracker too and merge. |
 | `move` | Set `status` in the frontmatter. |
 | `comment` | Append a dated line to "Log". |
 | `tick` | Change `- [ ]` to `- [x]` on the criterion and append the proof and date. |
+| `link`, `unlink` | `child of`: set or remove `parent` in the child's file. `waits for`: add or remove the key in `waits_for`. |
 | `assign` | Set `assignee` in the frontmatter (`me`: `git config user.name` in the org folder); remove the line to unassign. In client mode, and in an org with a remote tracker, the file is a cache and never holds it. |
 | `create` | Next key: the highest `T-<n>` in the folder plus one (client mode: the client's key). Write the file from the template above. |
