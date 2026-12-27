@@ -15,11 +15,27 @@ Card keys are a board prefix and a number (`<PREFIX>-<n>`); `tracker.boards` lis
 
 | Operation | Recipe |
 |---|---|
-| `read` | Find the card by key on its board; read its description, its "Acceptance criteria" checklist (items C1..Cn and their state), its comments and its attachments or links ("Needed by", "Waits for" lines in the description; the cards in "Waits for" lines are read for their list, and the children are the cards this one names in "Waits for" or that name it in "Needed by"). The current stage is the card's list. |
+| `read` | Find the card by key on its board; read its description, its "Acceptance criteria" checklist (items C1..Cn and their state), its comments its attachments and its links (Links, below; each linked card is read for its title and list). The current stage is the card's list. |
 | `move` | Move the card to the list named by the stage's `status`. |
 | `comment` | Add a comment to the card. |
 | `tick` | Mark the checklist item C<n> complete, then comment "C<n> ✓ <proof>". |
 | `assign` | The card's members are its assignees. Not checked against the live server: look for a `trelloWriteCard` action that adds or removes a member; without one, say the server cannot assign and stop. |
-| `create` | Create the card on the right board's list (`ideas` for findings outside a ticket); add the "Acceptance criteria" checklist when criteria are known; for a child on another board, add "Needed by" / "Waits for" lines to both cards. |
+| `create` | Create the card on the right board's list (`ideas` for findings outside a ticket); add the "Acceptance criteria" checklist when criteria are known; a child or a "Waits for" is then linked (Links, below). |
+| `link`, `unlink` | Links, below. |
+
+## Links
+
+Trello has no sub-tasks or blockers, so the cards carry them, the same on one board or across boards (G163). A linked card is written as its `url`, which Trello shows with the card's title and list.
+
+| Link | Where | `unlink` |
+|---|---|---|
+| child of | a "Subtasks" checklist on the parent, one item per child; a `Parent: <url>` line at the top of the child's description | rename the item `Removed: <url>` and check it; drop the line |
+| waits for | a "Waits for" checklist on the waiting card, one item per card it waits for; the `Blocked` label on it while an item is unchecked | rename the item `Removed: <url>` and check it; detach the label when none is left |
+
+- The server cannot delete a checklist item, so readers skip items that start with `Removed:`.
+- `Blocked` is one label per board: take its id from the board, and create it once when the board has none (`trelloWriteBoard` `create_label`; its arguments were not checked against the live server, so read back).
+- "Needed by" is not written: it is the other card's "Waits for". A card's are the local files whose `waits_for` has its key, and what a `search_cards` of its link finds.
+- Older cards with "Needed by" / "Waits for" lines in the description are still read; `link` the ones still open and drop the lines.
+- When a card closes (`move` to the done status): check its item in its parent's "Subtasks" and in the "Waits for" of each card that waits for it, and detach `Blocked` from a card with none left unchecked. The waiting cards are its "Needed by" and the parent its `Parent:` line.
 
 A "waiting on the user" label, when the org uses one (its `AGENTS.md` says so), is set when the agent stops waiting on the user and removed when answered.
