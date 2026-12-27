@@ -33,9 +33,11 @@ Trello has no sub-tasks or blockers, so the cards carry them, the same on one bo
 | waits for | a "Waits for" checklist on the waiting card, one item per card it waits for; the `Blocked` label on it while an item is unchecked | rename the item `Removed: <url>` and check it; detach the label when none is left |
 
 - The server cannot delete a checklist item, so readers skip items that start with `Removed:`.
-- `Blocked` is one label per board: take its id from the board, and create it once when the board has none (`trelloWriteBoard` `create_label`; its arguments were not checked against the live server, so read back).
+- `Blocked` is one label per board: take its id from the board, and `trelloReadBoard` `list_labels` `{boardId, limit}` lists them; create it once when the board has none (`trelloWriteBoard` `create_label` `{boardId, name, color}`, which returns its `id`).
 - "Needed by" is not written: it is the other card's "Waits for". A card's are the local files whose `waits_for` has its key, and what a `search_cards` of its link finds.
 - Older cards with "Needed by" / "Waits for" lines in the description are still read; `link` the ones still open and drop the lines.
+- A wait met before its card closes (Links between tickets): check its item and detach `Blocked` when none is left.
+- A card may be closed by hand: when `read` finds an unchecked item whose card is in the done list, check it (and detach `Blocked` when none is left).
 - When a card closes (`move` to the done status): check its item in its parent's "Subtasks" and in the "Waits for" of each card that waits for it, and detach `Blocked` from a card with none left unchecked. The waiting cards are its "Needed by" and the parent its `Parent:` line.
 
 A "waiting on the user" label, when the org uses one (its `AGENTS.md` says so), is set when the agent stops waiting on the user and removed when answered.

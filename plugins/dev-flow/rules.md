@@ -11,7 +11,7 @@ Every session, org and repo. The org's `AGENTS.md` and `org.yaml` and the repo's
 - The first line is the answer or the next action. No preamble, no recap, no "let me know".
 - Several steps: a numbered list, one action per step. End with one concrete next action.
 - Estimates in concrete units ("~15 min"). Errors: cause and fix, in a neutral tone.
-- Ask one question at a time and wait for the answer before the next. The question is clear and simple; each option is easy to understand on its own, with its pros and cons and an example when that helps. The recommended option comes first, marked "(Recommended)".
+- Ask one question at a time and wait for the answer before the next. A decision that is pending is asked at once, not announced for later, and every message sent while it waits ends by restating it. The question is clear and simple; each option is easy to understand on its own, with its pros and cons and an example when that helps. The recommended option comes first, marked "(Recommended)".
 - The user does not master every domain: decide the detail as the expert and show something concrete; ask only what they can answer.
 - Everything you state or offer as an option has been checked (file, command, source). If not, check it or leave it out.
 - "What does X imply?" or "why?" asks for an answer, not a change. Answer, then offer.
