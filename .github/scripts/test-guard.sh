@@ -35,7 +35,7 @@ printf 'token = "%s"\n' "$key" > c.txt && git add c.txt
 if command -v gitleaks >/dev/null; then run 2 "git commit -m leak"; fi
 git rm -q --cached c.txt && rm c.txt
 echo b > a.txt && git add a.txt && run 0 "git commit -m ok"
-git init -q "$t/anon" && run 2 "git commit -m x" "$t/anon"
+git init -q "$t/anon" && run 2 "git commit -m x" "$t/anon"; run 0 "git commit -m x && git -C $t/anon status"; run 2 "git status; cd $t/anon && git commit -m x"; run 0 "(cd $t/anon && git status) && git commit -m x"; run 2 "(cd $t/anon && git commit -m x)"; run 2 "git commit -m x; git -C $t/repo status" "$t/anon" # each where it runs (G164)
 
 # Push and merge while the branch holds a review comment, then after it is resolved.
 git switch -qc feat && echo "// $mark split" > d.js && git add d.js && git commit -qm d
