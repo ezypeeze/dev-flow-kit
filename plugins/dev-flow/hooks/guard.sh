@@ -19,7 +19,7 @@ case $cmd in *.claude.json*) no "the home folder's .claude.json holds local MCP 
 readers='(^|[;&|(`[:space:]])((cat|less|more|head|tail|bat|grep|rg|sed|awk|strings|xxd|od|base64|source|diff|jq|yq|printenv|env)([[:space:]]|$)|\.[[:space:]])'; gitc='git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+' nl=$'\n'; quiet="^[[:space:](]*${gitc}(add|commit|diff[[:space:]].*--(stat|numstat|name-only|name-status|shortstat))([[:space:]]|$)"
 # A jq or yq program in single quotes right after its flags, holding jq syntax ('del(.env?) | keys'), is no file unless it loads one; it goes before the line is split, as it may hold a ;.
 prog="s/((^|[|[:space:](])(jq|yq)([[:space:]]+-[^[:space:]'\"]+)*)[[:space:]]+'[^']*[][|(){};?,[:space:]][^']*'/\1 _/g"
-chk() { local s; s=$(sed -E -e 's/\.env\.(example|sample|template|dist)//g' -e "s/(-g|--glob)[= ]+['\"]?![^[:space:]'\"]*['\"]?|--exclude(-dir)?=['\"]?[^[:space:]'\"]*['\"]?|['\"]?:(\((top,)?exclude\)|!)[^[:space:]'\"]*['\"]?//g" -e "s/[|][[:space:]]*(grep|rg)(([[:space:]]+-[a-eg-zA-Z]+)*)[[:space:]]+('[^']*'|\"[^\"]*\"|[^[:space:]|'\"]+)[[:space:]]*([|]|$)/|\5/g" <<<"$1"); [[ $s =~ $quiet ]] && ! [[ $s =~ (\$\(|\`|[[:space:]](-p|--patch|-u|-U[0-9]*|--patch-with-stat)([[:space:]]|$)) ]] && return; [[ $s =~ $readers ]] && [[ $s =~ ($sec) ]] && no "that command would print a secret file (.env, ~/.ssh, ~/.aws, a browser login profile, the org's worktree.copy files); refer to keys by name (G24, G141)"; }
+chk() { local s; s=$(sed -E -e 's/\.env\.(example|sample|template|dist)//g' -e "s/(-g|--glob)[= ]+['\"]?![^[:space:]'\"]*['\"]?|--exclude(-dir)?=['\"]?[^[:space:]'\"]*['\"]?|['\"]?:(\((top,)?exclude\)|!)[^[:space:]'\"]*['\"]?//g" -e ':a' -e "s/[|][[:space:]]*(grep|rg)(([[:space:]]+-[a-eg-zA-Z]+)*)[[:space:]]+('[^']*'|\"[^\"]*\"|[^[:space:]|'\"]+)[[:space:]]*([|]|$)/|\5/" -e 'ta' <<<"$1"); [[ $s =~ $quiet ]] && ! [[ $s =~ (\$\(|\`|[[:space:]](-p|--patch|-u|-U[0-9]*|--patch-with-stat)([[:space:]]|$)) ]] && return; [[ $s =~ $readers ]] && [[ $s =~ ($sec) ]] && no "that command would print a secret file (.env, ~/.ssh, ~/.aws, a browser login profile, the org's worktree.copy files); refer to keys by name (G24, G141)"; }
 # The org's worktree.copy globs are secrets too (G141): each one's file name becomes a pattern, * and ? within a folder.
 sec='\.env([^[:alnum:]_-]|$)|\.ssh/|\.aws/|dev-flow-kit/browser/'
 [ -f "${DEVFLOW_ORG_CONFIG:-}" ] && while IFS= read -r g; do [ -n "$g" ] && sec+="|$g([^[:alnum:]_-]|\$)"; done < <(yq '.worktree.copy // [] | .[] | sub(".*/"; "")' "$DEVFLOW_ORG_CONFIG" 2>/dev/null | sed -E -e 's/[.+()|^$\\{}]/\\&/g' -e 's/\*/[^[:space:]\/]*/g' -e 's/\?/[^[:space:]\/]/g')
@@ -74,7 +74,9 @@ fi
 # The deny rules say this too, but they miss a command such as `git -C <dir> push --force`.
 [[ $run =~ git[[:space:]].*--no-verify ]] && no "hooks are never skipped with --no-verify"
 if [[ $run =~ git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+push([[:space:]]|$) ]]; then
-  [[ $run =~ [[:space:]](--force|-f|--force-with-lease)([[:space:]=]|$) ]] && no "force-push is never allowed; push a new commit instead"
+  # The flag counts only in the push's own command (G162): continued lines joined, then one command per line.
+  c=${run//\\$nl/ }; c=${c//&&/$nl}; c=${c//||/$nl}; c=${c//;/$nl}; c=${c//|/$nl}
+  grep -qE "git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+push[[:space:]](.*[[:space:]])?(--force|-f|--force-with-lease)([[:space:]=)\"']|\$)" <<<"$c" && no "force-push is never allowed; push a new commit instead"
   repo; g diff "$(base)...HEAD" | left && no "the branch still has a review comment against $(base); resolve them first (G19)"
 fi
 

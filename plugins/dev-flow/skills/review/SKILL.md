@@ -14,7 +14,7 @@ Follows the six parts of every stage. The user reviews before anything is commit
 - `dev-flow:tracker` `read` and the build's "where we are" note. Resolve each repo through `dev-flow:git-host`. For a fresh review start from the uncommitted change. On resume, match existing commits and requests to the reviewed diff and continue at the first missing proof.
 - Check build's exit proof first: when a criterion due at build has no passing evidence, or step 4 of build (`/simplify`, `/code-review`) did not run, go back to build and say why. A yes given before the diff was put to the user is not the diff read.
 - When build's exit proof holds, apply Stage start from `dev-flow:tracker`: the ticket moves to this stage before the user reads the diff, so the board and the Now panel show the review, with its button to open the worktrees (G137).
-- For a new or changed diff, ask the user to read the working-tree diff against the base in the editor and leave comments that start with `DF:` after the language's comment token. Wait for "done".
+- For a new or changed diff, open each worktree in the user's editor and ask the user to read the working-tree diff against the base there and leave comments that start with `DF:` after the language's comment token. Wait for "done".
 
 ## Work
 
@@ -23,7 +23,7 @@ Follows the six parts of every stage. The user reviews before anything is commit
 3. When the plan named spec files, check the diff changes them; a missing update is a finding to fix before the commit. Commit per logical change, by the commit rules of `dev-flow:git-host` (the org's language and template, the repo's history style first); only when the `commit` gate allows and the repo has a `user.email`.
 4. For hosted review, use `dev-flow:git-host` `open-pr` with the criteria and proof. For local review, record the branch, reviewed SHA and diff summary. Follow the push gate if the repo requires a push.
 5. Check `status` for that SHA, and read the PR's review comments (`dev-flow:git-host` `comments`): the user may review on the host. Resolve each as in step 2 before asking for the merge. Wait for required CI and record agreed manual results where applicable. When CI is explicitly absent, record the alternative check and its result. A required check with no matching result blocks integration.
-6. Before asking for a merge, check what the change depends on (`dev-flow:tracker`, Child tickets). For an own repo that requires integration now, first prove each environment with `deploy.on: local` (`/dev-flow:environment <ticket> <id>`, without asking, G117), then request approval for `merge`. For client work or an external owner, leave integration to them. Record deferred integration separately from review.
+6. Before asking for a merge, do the steps the plan marks as before the merge, or ask the user for theirs and wait, and check what the change depends on (`dev-flow:tracker`, Child tickets). For an own repo that requires integration now, first prove each environment with `deploy.on: local` (`/dev-flow:environment <ticket> <id>`, without asking, G117), then request approval for `merge`. For client work or an external owner, leave integration to them. Record deferred integration separately from review.
 
 ## Exit proof
 
