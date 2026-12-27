@@ -20,4 +20,4 @@ The outcome in the user's terms, not the solution.
 
 ## Notes
 
-Links (designs, errors, logs), related tickets as "Needed by" / "Waits for", open questions and decisions taken.
+Links (designs, errors, logs), open questions and decisions taken. A parent or a ticket this one waits for is not written here: `dev-flow:tracker` `link` puts it where the tracker keeps it.
