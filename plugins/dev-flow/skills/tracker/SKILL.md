@@ -58,11 +58,12 @@ Two links, never mixed (G163):
 - **Child of.** A ticket's children are the parts it was split into (sub-tasks, an epic's issues, a ticket that names it as parent).
 - **Waits for.** What it depends on to go on; seen from the other ticket, "Needed by". A child is a dependency only when it is in "Waits for" too.
 
-`link` and `unlink` write where the tracker keeps each (the adapter's recipe), on the other board too, and then update the local files of both. A link found while defining or planning (a part to deliver apart, a package that must ship first) is written then, not left in prose. A ticket is closed when it stands in the done status (the last stage's `status`, or the tracker's closed state); a cancelled one counts, and is named as cancelled.
+`link` and `unlink` write where the tracker keeps each (the adapter's recipe), on the other board too, and then update the local files of both. A link found while defining or planning (a part to deliver apart, a package that must ship first) is written then, not left in prose. An operation the loaded skill does not have (`link` in an older one) means the session runs an older kit: say to restart it, and stop. A ticket is closed when it stands in the done status (the last stage's `status`, or the tracker's closed state); a cancelled one counts, and is named as cancelled.
 
 - **Show them.** A stage that reads a ticket with children or "Waits for" links lists them, one line each: key, title, status, what it waits for, and the parent criteria it serves when known; then the one to start next (open, with nothing open in its own "Waits for"). Never move, tick or assign a child from the parent's session.
 - **One session each** (G136). The parent's stages work only on the parent's own slices. A child is defined, planned and built in a session named after its key: give the user the key and the command.
 - **Before a merge or a release.** A ticket the change depends on ("Waits for", or a child the plan puts first) that is still open, or not yet where the change needs it, blocks it: say which and what would break, and go on only on the user's explicit yes.
+- **Met before it closes.** A wait is over when the other ticket is closed. When what was needed is delivered earlier (a package published), ask; on a yes, mark it met in the tracker **and** drop the key from `waits_for`, so both say the same.
 - **A ticket that closes** shows as done where others list it: the adapter's recipe marks it in its parent's and its dependents' lists.
 - **Closing.** A parent closes only when every child is closed and every parent criterion has its own proof. A child's proof counts when it was taken on the current revision and proves the parent's criterion as written. Otherwise list what is open and stop.
 
