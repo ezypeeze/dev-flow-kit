@@ -7,7 +7,7 @@ Every role has its own SHAPE and a provider-neutral icon badge (never vendor or 
     from dd import Doc, ref, grid
     d = Doc("P1 Overview", subtitle="repo @ sha, verified <date>", lang="en")
     d.lane("z1", x, y, w, h, "Cluster", color="k8s", icon="layers")
-    d.box("b1", x, y, w, None, "orders-api", "POST /orders" + "<br>" + ref("Orders.cs:10"), kind="service")
+    d.box("b1", x, y, w, None, "orders-api", "POST /orders" + "<br>" + ref("Orders.cs"), kind="service")
     d.edge("b1", "b2", "1 publish", kind="async", sa="r", sb="l")    # a label starting with a digit becomes a step badge
     d.legend(x, y)                                                     # lists only the kinds used on the page
     d.save("docs/diagrams/<component>.drawio")                       # writes <component>-pN.png beside it
@@ -119,7 +119,7 @@ _tags = re.compile(r"<[^>]+>")
 
 
 def ref(t, n=34):
-    """Small grey file:line reference to append inside a node body. A path longer than n characters keeps its last segments: `a/b/c/Orders.cs:10` -> `…/c/Orders.cs:10`."""
+    """Small grey code reference to append inside a node body. A path longer than n characters keeps its last segments: `a/b/c/Orders.cs` -> `…/c/Orders.cs`."""
     if len(t) > n and "/" in t:
         parts, kept = t.split("/"), []
         while parts and len("…/" + "/".join([parts[-1]] + kept)) <= n:
