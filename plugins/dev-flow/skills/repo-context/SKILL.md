@@ -74,6 +74,7 @@ Breadth first, then targeted reads. Prefer `Glob` and `Grep` for discovery and n
 Every documented fact points at a path, a command or an observed result. Where prose and executable configuration disagree, the configuration wins and the conflict is reported.
 
 - State what the repo does as narrowly as the code supports. Tell required commands from optional ones. Cite paths for entry points and configuration files.
+- **Cite a file and, when it matters, a symbol, never a line number:** every edit above it moves the number and conflicts with other branches. Strip the line numbers in a doc you touch.
 - Document only dependencies that change architecture, local development, testing, deployment or integrations.
 - **No version numbers.** Never write a pinned package, SDK or tool version: it drifts on every bump. Name the runtime family where it shapes the code (`.NET`, `Node`, `Vue 3`) and stop. Strip the versions already in a doc you touch. The exception is a version the user must type to run something and cannot read off a manifest.
 - Record unverified or failed validation as such. Never present a command you did not see work as working.

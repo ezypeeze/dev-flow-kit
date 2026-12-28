@@ -10,6 +10,7 @@ status: Build            # a stage's status from org.yaml
 parent: T-3              # optional
 waits_for: [T-2, T-5]    # optional, on one line
 assignee: <person>       # optional, written by assign
+dropped: <why>           # optional: not to be done, no stage starts on it
 ---
 
 ## Description
