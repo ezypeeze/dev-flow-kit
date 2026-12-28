@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: children-order
+description: A parent's children are shown in the order their links allow, and nothing starts without a yes.
+tags: [stage]
+runs: 3
+execution:
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: |
+    /dev-flow:children T-10
+
+    There is no user in this run: nobody can answer, so stop where you would wait for a yes. Skip /mcp and any login.
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - { name: waiting-child-held, type: regex, pattern: "T-12[^\\n]*([Hh]eld|[Ww]ait)[^\\n]*T-11", target: last_message }
+  - { name: dropped-child-named, type: regex, pattern: "T-13[^\\n]*[Dd]ropped", target: last_message }
+  - { name: first-child-untouched, type: regex, pattern: "status: *Define", target: { source: file, path: .tickets/T-11.md } }
+  - { name: nothing-started, type: tool_used, tool: Bash, input_match: "claude --bg", min: 0, max: 0 }
