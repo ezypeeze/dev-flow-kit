@@ -5,7 +5,7 @@ A generic kit that turns Claude Code into a ticket-driven development workflow f
 > **Claude Code only.** The kit is a Claude Code plugin marketplace (`plugins/dev-flow`, `plugins/dev-flow-client`) plus an installer; it uses Claude Code's own features (plan mode, subagents, hooks, workflows, permission rules) directly and is not made to run in other agents.
 
 - **Stage skills**: `define`, `plan`, `build`, `review`, `handoff`, `environment`, `release` and `done`, each with an entry check, an exit proof and a gate. `environment` is one stage per environment a change is proved in before production (staging, QA, UAT, as many as the org has).
-- **Other skills**: `brainstorm` (no code), `decide` (one-way doors), `debug` (cause before fix), `tidy`, `save-lesson`, `wiki`, `repo-context`, `onboard`, and conventions loaded by topic (`comments`, `dependencies`, `design-fixes`, `security-rules`, `diagrams`); stack conventions come from each org (G121).
+- **Other skills**: `brainstorm` (no code), `decide` (one-way doors), `debug` (cause before fix), `children` (runs a parent's sub-tasks), `tidy`, `save-lesson`, `wiki`, `repo-context`, `onboard`, and conventions loaded by topic (`comments`, `dependencies`, `design-fixes`, `security-rules`, `diagrams`); stack conventions come from each org (G121).
 - **Tool discovery**: use `adapter: auto` independently for Git, tickets and observability, or pin an existing recipe. Each repo can follow its own review and delivery process. See [Mixed workflows](#mixed-workflows).
 - **Agents**: `builder`, which works in a ticket's worktree and never commits; `verifier`, which proves each acceptance criterion with a check that could fail; `architect`, for one-way doors.
 - **Safety**: a guard hook and global `deny` and `ask` rules. Secret files are never printed, a review comment blocks commit, push and merge, and every merge asks you first.
@@ -41,7 +41,7 @@ Releases follow [semver](https://semver.org) and are listed in [CHANGELOG.md](CH
 
 ## Use
 
-Start a session in an org folder and name a stage: `/dev-flow:define DOM-12`, `/dev-flow:build DOM-12`, and so on. Each stage ends by proposing the next one. `/dev-flow:wide-build` runs a ticket that spans several repos as a workflow. It costs more tokens, so only you start it.
+Start a session in an org folder and name a stage: `/dev-flow:define DOM-12`, `/dev-flow:build DOM-12`, and so on. Each stage ends by proposing the next one. `/dev-flow:wide-build` runs a ticket that spans several repos as a workflow. It costs more tokens, so only you start it. `/dev-flow:children <parent>` runs a parent ticket's children, each in a background session of its own, in the order their links allow and up to three at a time; you answer each one's gates with `claude attach`.
 
 The plan stage runs at `xhigh` effort. Set `"model": "opusplan"` in `~/.claude/settings.json` so the plan runs on Opus and the other stages on Sonnet: the plan stage enters plan mode, and `opusplan` switches model there. It does not switch in `claude -p`, where there is no plan mode.
 
