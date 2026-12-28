@@ -65,4 +65,4 @@ jobs:
       - name: Diagram writer self-check
         run: python3 plugins/dev-flow/skills/diagrams/scripts/dd.py
       - name: Workflow tests
-        run: node .github/scripts/test-wide-build.mjs
+        run: node .github/scripts/test-wide-build.mjs && node .github/scripts/test-watch.mjs
