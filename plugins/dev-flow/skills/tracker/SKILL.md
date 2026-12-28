@@ -34,7 +34,7 @@ A `read` also keeps the files of the tickets it links to (parent, children, "Wai
 - `url` is the ticket's link in the tracker, when it has one, so a tool can find the ticket by it.
 
 - `status` is the `status` of the stage the work is in, from `org.yaml`, or the stage's `id` when it has none. A stage that runs on the ticket sets it at its start, even when the tracker did not move (a status with no transition to the stage, a client's tracker): it follows the work's stage (G156). A `read` alone sets it from the tracker's status when that maps to a stage; when it maps to none, it keeps the file's value, and a new file takes the tracker's own status word (`Ready`), so a tool still shows where the ticket stands.
-- In an own org with a remote tracker it is a cache: nothing else goes in it, and the tracker wins when they differ. It is a local file, so no `tracker_write` gate applies.
+- In an own org with a remote tracker it is a cache: nothing else goes in it but `dropped`, which a `read` keeps, and the tracker wins when they differ. It is a local file, so no `tracker_write` gate applies.
 - Write `status` only after a `read` of the tracker that succeeded in the same turn: another session may have moved the ticket. When the read fails, retry it alone in its own response; if it fails again, say so and leave the file as it is.
 
 ## The ticket's folder
@@ -49,7 +49,11 @@ It holds no secret, token or personal data (`<REDACTED>`, as in any ticket text)
 
 ## Stage start
 
-A stage that starts on a ticket moves it to that stage (G114), so the board shows where the work is: once the stage's entry checks pass, `move` the ticket to the stage's id when it stands in an earlier stage, in the `ideas` list or in a status that maps to no stage. Never move it back from a later stage, and never at the start of the last stage (it moves when it closes). A plan delivered in parts moves the ticket past a stage only when every slice has passed it: until then it stays there, and each stage's comment gives the state per slice, so the board never shows as delivered what is not built (G162). A move the user asks for is done, after saying which slices are missing. In client mode only the local ticket file's `status` changes. The `tracker_write` gate applies as to any `move`.
+A ticket marked dropped starts no stage (Dropped tickets). A stage that starts on a ticket moves it to that stage (G114), so the board shows where the work is: once the stage's entry checks pass, `move` the ticket to the stage's id when it stands in an earlier stage, in the `ideas` list or in a status that maps to no stage. Never move it back from a later stage, and never at the start of the last stage (it moves when it closes). A plan delivered in parts moves the ticket past a stage only when every slice has passed it: until then it stays there, and each stage's comment gives the state per slice, so the board never shows as delivered what is not built (G162). A move the user asks for is done, after saying which slices are missing. In client mode only the local ticket file's `status` changes. The `tracker_write` gate applies as to any `move`.
+
+## Dropped tickets
+
+A ticket the user decided not to do, in a plan or anywhere else, can stay open in the tracker. Write `dropped: <why>` in its local file, then offer to move it to the tracker's cancel status, after a yes; a client's tracker keeps its write gate. A stage that opens a ticket marked `dropped` stops, says why and asks; only the user's yes to take it up again removes the line.
 
 ## Links between tickets
 

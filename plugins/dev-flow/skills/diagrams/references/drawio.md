@@ -60,7 +60,7 @@ numbered step badge (white on the edge color): use it for the order of a flow.
 
 ## Text
 Title at most 32 characters. At most 3 body lines of about 42 characters. Longer detail goes in a `note` next to
-the node or in a table, never in the node. Use `ref("File.cs:10")` for file:line references. Texts in the
+the node or in a table, never in the node. Use `ref("File.cs Symbol")` for code references, never a line number. Texts in the
 org's `language.docs` (`Doc(lang=...)` with the same tag); identifiers as in the code.
 
 ## Layout
