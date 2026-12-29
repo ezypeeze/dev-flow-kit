@@ -21,6 +21,7 @@ The contract is fixed; the adapter is the org's. Never open, merge, deploy or re
 | `status` | repo and revision, branch or request | review evidence, required check results for that revision, integration and delivery state |
 | `comments` | PR | review comments, unresolved first |
 | `merge` | request or reviewed branch | the integrated revision |
+| `delete-branch` | repo, branch, or none to list the candidates | the remote branch deleted, or why it stays |
 | `deploy` | repo, environment, ref | the deploy run, or what the user must run |
 | `release` | repo, bump | the release run or tag |
 
@@ -30,6 +31,14 @@ The contract is fixed; the adapter is the org's. Never open, merge, deploy or re
 - For local review, report the reviewed commit and diff against the base. Push only when the repo requires it and the gate allows it. For hosted review, `open-pr` creates a pull or merge request and pushes the work branch first. Title and body are in `language.prs` of `org.yaml` (missing means `en`); the body follows the repo's own PR template when it has one (`.github/pull_request_template.md` or similar), else `<org folder>/.claude/templates/pr.md`, else `templates/pr.md` in this skill's folder, and always lists the criteria with their proof.
 - Commits, wherever they are made: subject and body in `language.commits`, rules from `<org folder>/.claude/templates/commit.md`, else the plugin's `templates/org/templates/commit.md` (`../../templates/` from this skill's folder); the repo's own history style wins.
 - `merge` is always ask (G32), uses the agreed merge type and requires the current diff to be clear of review markers, no unresolved review comment on the PR (`comments`) and every required check to pass. Check again immediately before merging, including hosts outside the guard.
+- `delete-branch` removes a merged work branch from the host, as the repo's `git.delete_merged` says (G168). `true`: `dev-flow:done` and `dev-flow:tidy` call it, and `merge` leaves the branch to them. `false`: never; the host does it, or the team keeps them. Unset: only right after a `merge` made here, unless another environment still takes that branch. Delete only when all of these hold, read from the host just before, never from a stale local ref:
+  - its pull request is merged and was opened by the user; a teammate's or a bot's branch stays;
+  - its tip is the commit that was merged, so nothing was pushed after;
+  - no open pull request comes from it or targets it;
+  - it is not the default branch, `git.base`, a `git.release` branch or any environment's `deploy.branch`;
+  - its ticket is closed, or `dev-flow:done` is closing it now; with no ticket key in its name, the merged request is enough.
+
+  Follow the `push` gate, and never force. When a permission rule or the host refuses, leave the branch and report it: do not try another command.
 - `deploy` runs the environment's `deploy.name` workflow on `ref` with `deploy.inputs`, behind the `deploy` gate, its placeholders filled: `{version}` the version deployed (`1.2.3`), `{tag}` its tag as the repo writes it, `{sha}` its commit; show the filled inputs before the run (G150); an adapter with no way to run it tells the user the exact workflow, ref and inputs, and waits.
 - `release` runs only the trigger in `release.trigger`, with `release.inputs` (`{bump}` is the computed bump, `{version}` and `{tag}` the version it makes and its tag), behind the `release` gate.
 - Follow the commit, push, PR, merge, deploy and release gates even with a discovered tool. For an ask without a matching native rule, show the target and action and get a yes before executing. Stop on an unknown gate.

@@ -17,12 +17,12 @@ Follows the six parts of every stage.
 ## Work
 
 1. Check all remaining worktrees for uncommitted work before removing any. Stop on dirty work. Keep unmerged branches and their worktrees after a handoff, including work another team still needs.
-2. For each clean, integrated worktree, use `git -C <base checkout> worktree remove <worktree>` and `git -C <base checkout> branch -d <branch>`. Keep and report any branch Git refuses to delete. Remove only the ticket's generated ledger and diff files once their rulings are recorded and all worktrees are gone. Remove the empty folder.
+2. For each clean, integrated worktree, use `git -C <base checkout> worktree remove <worktree>` and `git -C <base checkout> branch -d <branch>`. Keep and report any branch Git refuses to delete. Remove only the ticket's generated ledger and diff files once their rulings are recorded and all worktrees are gone. Remove the empty folder. Then, in every repo in scope whose `git.delete_merged` is `true`, call `dev-flow:git-host` `delete-branch` for each of the ticket's branches, one per environment included, also when the user merged on the host and no worktree is left.
 3. File lessons with their owner: `wiki` for business facts, repo docs for how to build and prove, `save-lesson` for kit conventions.
 
 ## Exit proof
 
-- Each repo has reached its agreed endpoint. List retained worktrees and why. Confirm final ticket status after the gated transition.
+- Each repo has reached its agreed endpoint. List retained worktrees and remote branches, and why. Confirm final ticket status after the gated transition.
 
 ## Gate
 
