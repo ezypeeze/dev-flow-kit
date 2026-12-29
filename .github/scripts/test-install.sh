@@ -10,9 +10,8 @@ s=$CLAUDE_CONFIG_DIR/settings.json
 mkdir -p "$CLAUDE_CONFIG_DIR" && echo '{"theme":"dark"}' > "$s" && echo '# mine' > "$CLAUDE_CONFIG_DIR/CLAUDE.md"
 fail() { echo "install test: $*"; exit 1; }
 # A stand-in claude that records plugin installs where Claude Code does, and lists no MCP server.
-mkdir -p "$t/bin" && printf '#!/usr/bin/env bash\n[ "$1 $2" = "plugin install" ] || exit 0\nf=$CLAUDE_CONFIG_DIR/plugins/installed_plugins.json; mkdir -p "${f%%/*}"; [ -s "$f" ] || echo "{}" > "$f"\njq --arg k "$5" --arg s "$4" --arg d "$PWD" ".plugins[\\$k] += [{scope: \\$s, projectPath: \\$d}]" "$f" > "$f.t" && mv "$f.t" "$f"\n' > "$t/bin/claude" && chmod +x "$t/bin/claude" && export PATH=$t/bin:$PATH
+mkdir -p "$t/bin" && printf '#!/usr/bin/env bash\n[ "$1" != --version ] || echo "$T_CLAUDE (Claude Code)"\n[ "$1 $2" = "plugin install" ] || exit 0\nf=$CLAUDE_CONFIG_DIR/plugins/installed_plugins.json; mkdir -p "${f%%/*}"; [ -s "$f" ] || echo "{}" > "$f"\njq --arg k "$5" --arg s "$4" --arg d "$PWD" ".plugins[\\$k] += [{scope: \\$s, projectPath: \\$d}]" "$f" > "$f.t" && mv "$f.t" "$f"\n' > "$t/bin/claude" && chmod +x "$t/bin/claude" && export PATH=$t/bin:$PATH
 i() { "$t/kit/install.sh" "$@" < /dev/null > "$t/out.log" 2>&1; }
-
 mkdir -p "$XDG_CONFIG_HOME/agents-dev-flow-kit" && echo '# old' > "$XDG_CONFIG_HOME/agents-dev-flow-kit/local.md" # the old name (G134)
 i || { cat "$t/out.log"; fail "the first run failed"; }
 { [ "$(cat "$XDG_CONFIG_HOME/dev-flow-kit/local.md")" = "# old" ] && [ ! -e "$XDG_CONFIG_HOME/agents-dev-flow-kit" ]; } || fail "the old config folder did not move (G134)"
@@ -32,8 +31,9 @@ printf 'requires: { cli: [] }\nactions: { merge: ["Bash(forge merge *)"] }\n' > 
 st=$XDG_CONFIG_HOME/dev-flow-kit/state.json; sj() { jq "$@" "$st" > "$t/st.json" && cp "$t/st.json" "$st"; }
 sj --arg f "$o" '.orgs.solo = {folder: $f, worktrees: ($f + "/.wt"), git: "n", wiki: ($f + "/w")}'
 { i && grep -q "solo: no MCP server.*: atlassian\." "$t/out.log" && grep -qE "(cannot list|has no) .*plugin_p_s" "$t/out.log" && grep -q "onboard org --reconfigure" "$t/out.log"; } || { cat "$t/out.log"; fail "the run with an org failed, or did not send its missing server to onboard (G110) and its connector to Claude Code (G142)"; }
-jq -e '(.permissions.ask | index("Bash(forge merge *)") and index("Bash(gh pr merge *)") and index("mcp__plugin_g_pp__update_dashboard")) and (.permissions.deny | index("Bash(vault kv get *)") and index("Read(**/*.secrets.json)") and index("Read(//**/*.secrets.json)"))' "$o/.claude/settings.json" > /dev/null ||
+jq -e '(.permissions.ask | index("Bash(forge merge *)") and index("Bash(gh pr merge *)") and index("mcp__plugin_g_pp__update_dashboard") and index("mcp__plugin_g_pp__grafana_api_request")) and (.permissions.deny | index("Bash(vault kv get *)") and index("Read(**/*.secrets.json)") and index("Read(//**/*.secrets.json)"))' "$o/.claude/settings.json" > /dev/null ||
   { cat "$t/out.log"; fail "the org adapter's ask rule, a repo's own git host rule (G143), the extra deny rule or the worktree.copy deny rule (G141) is missing"; }
+T_CLAUDE=2.1.352 i && jq -e '.permissions.ask | map(select(test("grafana_api_request"))) | length == 4 and all(test("\\(method:(POST|PUT|PATCH|DELETE)\\)$"))' "$o/.claude/settings.json" > /dev/null || fail "only the writing methods must ask from 2.1.352 on (G169)"
 jq -e --arg w "$o/w" '.env.DEVFLOW_WIKI == $w' "$o/.claude/settings.local.json" > /dev/null || fail "the org's own wiki is not in its settings (G99)"
 # The org's own repo (G79) and the kit's old name in its stages (G103): told, not touched, with no identity and no yes; then one commit.
 echo '{"mcpServers":{"atlassian":{"type":"http","url":"https://example.com"},"g":{"command":"g","env":{"A":"${T_UNSET}","B":"${T_SET}","C":"${T_DEF:-d}"}},"k":{"command":"${HOME}/.config/dev-flow-kit/bin/mcp-secret","args":["K=dfk-none-x","--","srv"]}}}' > "$o/.mcp.json"; export T_SET=hush; y=$o/.claude/org.yaml; sj '.orgs.solo.git = "y"'; sed 's/dev-flow:define/dev-kit:define/' "$y" > "$t/y" && cp "$t/y" "$y"; export GIT_CONFIG_NOSYSTEM=1; go() { git -C "$o" "$@"; }
