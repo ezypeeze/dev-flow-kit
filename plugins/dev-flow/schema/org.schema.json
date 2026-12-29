@@ -182,6 +182,7 @@
         "branch": { "type": "string", "pattern": "\\{ticket\\}", "description": "The work branch: {type}, {ticket}, {slug}." },
         "branch_no_ticket": { "type": "string", "pattern": "\\{slug\\}", "not": { "pattern": "\\{ticket\\}" }, "description": "The branch of a change no ticket covers (G158): {type}, {slug}. Default {type}/{slug}." },
         "merge": { "enum": ["squash", "merge-commit", "rebase"] },
+        "delete_merged": { "type": "boolean", "description": "Merged work branches on the host (G168). true: done and tidy delete them once nothing needs them; false: the kit never does, because the host does or the team keeps them; unset: only right after a merge the kit made." },
         "release": { "type": "string", "minLength": 1, "description": "A glob of the release branches (release/*): a fix to a released version starts from one and its PR goes back to it (G143)." },
         "types": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" }, "description": "The {type} word per kind of change, when not the conventional type: { feat: feature, fix: bugfix }." }
       }

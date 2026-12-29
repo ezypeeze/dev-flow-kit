@@ -9,4 +9,5 @@ With the authenticated `bkt` CLI (Bitbucket Cloud and Data Center). Each org has
 | `status` | `bkt -c <ctx> pr view <id> --json` and `bkt -c <ctx> pr checks <id> --json`; on Cloud also `bkt -c <ctx> pr mergeability <id>`. |
 | `comments` | `bkt -c <ctx> pr comments <id> --json`; open tasks with `bkt -c <ctx> pr task --help` for the listing form. |
 | `merge` | `bkt -c <ctx> pr merge <id>` with `--strategy` for the org's merge type when it is not the repo's default. In client orgs the client team merges: never merge there. |
+| `delete-branch` | `bkt -c <ctx> pr list --help` for the merged and open listing forms; the branch's tip from `git -C <base checkout> ls-remote --heads origin <branch>`; then `git -C <base checkout> push origin --delete <branch>` and `fetch --prune`. Never in client orgs. |
 | `release` | Client orgs have `release: { version: none }`; for others, tag on the base: `git tag v<version> origin/<base>` and `git push origin v<version>`. |
