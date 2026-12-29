@@ -2,6 +2,13 @@
 
 Newest first. From 0.1.0 on, release-please writes each release from the conventional commits; an entry marked `install` (or `[install]` below) needs `install.sh` to run again (G66, G92).
 
+## [1.0.0-beta.25](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.24...v1.0.0-beta.25) (2026-12-29)
+
+
+### Features
+
+* **dev-flow:** delete merged branches from the git host, per org or repo ([#198](https://github.com/ezypeeze/dev-flow-kit/issues/198)) ([963ab5e](https://github.com/ezypeeze/dev-flow-kit/commit/963ab5e5ae863737af3c64ddc3be3d80cbdc48b9))
+
 ## [1.0.0-beta.24](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.23...v1.0.0-beta.24) (2026-12-28)
 
 
