@@ -2,6 +2,13 @@
 
 Newest first. From 0.1.0 on, release-please writes each release from the conventional commits; an entry marked `install` (or `[install]` below) needs `install.sh` to run again (G66, G92).
 
+## [1.0.0-beta.26](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.25...v1.0.0-beta.26) (2026-12-29)
+
+
+### Fixes
+
+* **install:** ask only for Grafana API requests that write ([#202](https://github.com/ezypeeze/dev-flow-kit/issues/202)) ([f1ed79b](https://github.com/ezypeeze/dev-flow-kit/commit/f1ed79b51cdb28e2c6da409ab750d04b9689c1a3))
+
 ## [1.0.0-beta.25](https://github.com/ezypeeze/dev-flow-kit/compare/v1.0.0-beta.24...v1.0.0-beta.25) (2026-12-29)
 
 
