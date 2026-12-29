@@ -9,6 +9,7 @@ Use `dev-flow:git-host` per repo. Resolve the host via `git.adapter: auto` or us
 | `status` | repo and revision, request or branch | review, checks, integration and delivery evidence | Read only. |
 | `comments` | PR URL | review comments, unresolved first | Read only. |
 | `merge` | request or reviewed branch | the integrated revision | Always behind the `merge` gate (`ask`, G32), with the org's merge type. Require all checks for this revision and a clear diff. |
+| `delete-branch` | repo, branch | the remote branch deleted, or why it stays | Only as `git.delete_merged` says, and only the user's own merged branches that nothing needs (G168). |
 | `deploy` | repo, environment, ref | the run, or what the user must run | Runs the environment's `deploy.name` workflow with `deploy.inputs`, behind the `deploy` gate (G98). |
 | `release` | repo, bump | the run or tag | Runs the `release.trigger` of `org.yaml` (G76), with `release.inputs`, behind the `release` gate. |
 

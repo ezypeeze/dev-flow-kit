@@ -28,6 +28,7 @@ git:
   branch: "{type}/{ticket}-{slug}"
   # branch_no_ticket: "{type}/{slug}"  # a change no ticket covers, such as docs (G158)
   merge: squash
+  # delete_merged: true      # done and tidy delete merged branches on the host; false when the host does it (G168)
   # release: "release/*"     # release branches: a fix to a released version starts from one and goes back to it
   # types: { fix: bugfix }    # the {type} word when not the conventional type
 # repos:                    # per-repo overrides, by path or glob from the org folder; each key given wins (G143, G151)
